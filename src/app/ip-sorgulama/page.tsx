@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ConnectionAddress from "@/components/ConnectionAddress";
 import PublicIpLookup from "@/components/PublicIpLookup";
 import AdPlaceholder from "@/components/AdPlaceholder";
 import FaqAccordion from "@/components/FaqAccordion";
 import { generateBreadcrumbSchema } from "@/lib/schemas";
 
 const url = "https://ipbulucu.org/ip-sorgulama/";
-const title = "IP Sorgulama – IP Adresi, Konum ve İnternet Sağlayıcısı";
-const description = "IPv4, IPv6 veya alan adı sorgulayın. IP adresinin ülkesini, varsa şehrini, servis sağlayıcısını ve ASN bilgisini kaynağıyla birlikte görün.";
+const title = "IP Adresi Sorgulama – IP Konumu ve İnternet Sağlayıcısı";
+const description = "Genel IP adresinizi görün veya başka bir IPv4, IPv6 ya da alan adını sorgulayın. Yaklaşık konumu, internet sağlayıcısını ve ASN bilgisini kontrol edin.";
 export const metadata: Metadata = {
   title, description,
   alternates: { canonical: url },
@@ -24,8 +25,9 @@ export default function IpLookupPage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
     <header className="space-y-3">
       <h1 className="text-3xl font-bold tracking-tight md:text-5xl">IP adresi sorgulama</h1>
-      <p>Bir IPv4, IPv6 veya alan adının hangi ağa ait olduğunu öğrenin. Veri kaynağı sağladığında sonuçta ülke, şehir, internet servis sağlayıcısı ve ağ numarası (ASN) görünür.</p>
+      <p>Aşağıda internete hangi IP adresiyle bağlandığınızı görebilirsiniz. Elinizdeki bir IP adresini veya alan adını kutuya yazdığınızda, kayıtta varsa ülke, şehir, internet sağlayıcısı ve ağ numarası (ASN) gösterilir.</p>
     </header>
+    <ConnectionAddress />
     <PublicIpLookup searchFirst title="IP veya alan adı sorgula" placeholder="IPv4, IPv6 veya alan adı" buttonLabel="Sorgula" />
     <section className="space-y-4 leading-relaxed">
       <h2 className="text-2xl font-bold">Bir web sitesinin IP adresi nasıl bulunur?</h2>

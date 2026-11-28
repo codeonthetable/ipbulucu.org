@@ -111,20 +111,9 @@ export default function IpDetectionGuidePage() {
         <p className="text-base md:text-lg text-gray-600 dark:text-slate-300 leading-relaxed">
           Bir cihazı ev ağında bulmak için o cihazın ağ ayarlarındaki IP adresini okuyun.
           Modem ayarlarını açmak için aynı ekrandaki ağ geçidine bakın.
-          İnternette hangi adresle göründüğünüzü öğrenmek için aşağıdaki araçta <b>IP adresim</b> seçeneğini kullanın.
+          Elinizde bir IP varsa <Link href="/ip-sorgulama/" className="text-blue-600 underline">IP adresi sorgulama aracında</Link> hangi ağa ait olduğunu ve yaklaşık konumunu görebilirsiniz.
         </p>
       </div>
-
-      {/* Live Tool */}
-      <InteractiveIpFinder
-        defaultTitle="Bağlantım internette hangi IP ile görünüyor?"
-        placeholder="Kendi IP'niz veya sorgulamak istediğiniz IP..."
-        buttonLabel="IP'yi Tespit Et"
-      />
-
-      <noscript><a className="underline" href="/api/ip?format=text">Genel IP adresimi düz metin olarak göster</a></noscript>
-
-      <AdPlaceholder slotId="detection-guide-top" format="leaderboard" />
 
       {/* Step by Step Device Guides */}
       <div className="space-y-6">
@@ -195,6 +184,17 @@ export default function IpDetectionGuidePage() {
           {" · "}<a className="underline" href="https://support.apple.com/tr-tr/guide/mac-help/mh14129/mac">Apple’ın TCP/IP ayarları kılavuzu</a>
         </p>
       </div>
+
+      {/* Live Tool */}
+      <InteractiveIpFinder
+        defaultTitle="Bağlantım internette hangi IP ile görünüyor?"
+        placeholder="Kendi IP'niz veya sorgulamak istediğiniz IP..."
+        buttonLabel="IP'yi Tespit Et"
+      />
+
+      <noscript><a className="underline" href="/api/ip?format=text">Genel IP adresimi düz metin olarak göster</a></noscript>
+
+      <AdPlaceholder slotId="detection-guide-top" format="leaderboard" />
 
       {/* Internal Crosslinks */}
       <div className="p-6 rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-3">
