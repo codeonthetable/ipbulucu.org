@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, HelpCircle } from "lucide-react";
 import { generateFaqSchema } from "@/lib/schemas";
@@ -26,11 +26,7 @@ export default function FaqAccordion({
   const pathname = usePathname() || "/";
   const isEn = pathname === "/en" || pathname.startsWith("/en/");
   const list = faqs || items || [];
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const toggle = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+  const groupName = useId();
 
   const schemaJson = JSON.stringify(generateFaqSchema(list));
 
@@ -56,34 +52,24 @@ export default function FaqAccordion({
       </div>
 
       <div className="max-w-3xl mx-auto space-y-3">
-        {list.map((faq, index) => {
-          const isOpen = openIndex === index;
-          return (
-            <div
-              key={index}
-              className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden transition-colors"
-            >
-              <button
-                onClick={() => toggle(index)}
-                className="w-full px-6 py-4 flex items-center justify-between text-left focus:outline-none"
-              >
-                <span className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base pr-4">
-                  {faq.question}
-                </span>
-                <ChevronDown
-                  className={`w-5 h-5 text-gray-400 transition-transform duration-200 flex-shrink-0 ${
-                    isOpen ? "transform rotate-180 text-blue-600 dark:text-blue-400" : ""
-                  }`}
-                />
-              </button>
-              {isOpen && (
-                <div className="px-6 pb-4 pt-1 text-sm text-gray-600 dark:text-gray-300 border-t border-gray-100 dark:border-gray-800/60 leading-relaxed">
-                  {faq.answer}
-                </div>
-              )}
-            </div>
-          );
-        })}
+        {list.map((faq, index) => (
+          <details
+            key={faq.question}
+            name={groupName}
+            open={index === 0}
+            className="group rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+              <span className="pr-4 text-sm font-semibold text-gray-900 dark:text-white sm:text-base">
+                {faq.question}
+              </span>
+              <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-gray-400 group-open:rotate-180 group-open:text-blue-600" />
+            </summary>
+            <p className="border-t border-gray-100 px-6 pb-4 pt-1 text-sm leading-relaxed text-gray-600 dark:border-gray-800/60 dark:text-gray-300">
+              {faq.answer}
+            </p>
+          </details>
+        ))}
       </div>
     </section>
   );
