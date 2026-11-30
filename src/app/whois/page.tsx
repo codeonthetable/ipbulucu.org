@@ -34,7 +34,7 @@ const WHOIS_FAQS = [
   },
   {
     question: "IP Whois ile Domain Whois arasındaki fark nedir?",
-    answer: "Domain Whois sorgusu alan adının sahipliğini gösterirken, IP Whois sorgusu o IP adresinin hangi internet servis sağlayıcısına (ISP) veya şirkete tahsis edildiğini gösterir.",
+    answer: "Alan adı kaydında tescil firması ve yayımlanan kayıt tarihleri bulunabilir. IP kaydı ise adres bloğunun tahsis edildiği ağı gösterir. Bu kayıtlar bağlantıyı kullanan kişiyi tanımlamaz.",
   },
 ];
 
@@ -81,18 +81,19 @@ export default function WhoisPage() {
       <div className="text-center max-w-2xl mx-auto">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900 mb-3">
           <Search className="w-3.5 h-3.5" />
-          Evrensel Whois & RDAP Analiz Motoru
+          RDAP kayıt sorgusu
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-          Domain & IP Whois Sorgulama
+          Alan Adı ve IP Whois Sorgulama
         </h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-          .com, .net, .org, .tr, .com.tr ve tüm global TLD alan adlarının tescil firması, kayıt ve bitiş tarihlerini sorgulayın.
+          Alan adı girerek kayıt kuruluşunun yayımladığı tescil firmasını, tarihleri ve ad sunucularını görün. Genel IP adresi girerek adres bloğunun hangi ağa tahsis edildiğini öğrenin.
         </p>
       </div>
 
       {/* Search Bar */}
       <div className="max-w-2xl mx-auto">
+        <label htmlFor="whois-query" className="mb-2 block text-sm font-semibold">Alan adı veya genel IP adresi</label>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -101,10 +102,11 @@ export default function WhoisPage() {
           className="relative flex items-center"
         >
           <input
+            id="whois-query"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Alan adı veya IP girin (Örn: turktelekom.com.tr veya google.com)"
+            placeholder="Ör. ipbulucu.org"
             className="w-full px-5 py-4 pl-12 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-base shadow-sm"
           />
           <Globe className="w-5 h-5 text-gray-400 absolute left-4 pointer-events-none" />
@@ -117,6 +119,10 @@ export default function WhoisPage() {
           </button>
         </form>
 
+        <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+          .tr veya .com.tr uzantılı bir alan adının kayıt durumunu doğrulamak için{" "}
+          <a href="https://www.trabis.gov.tr/whois" className="font-semibold text-blue-700 underline dark:text-blue-300">TRABİS alan adı sorgusunu</a> açıp alan adını uzantısıyla girin.
+        </p>
         {/* Quick Examples */}
         <div className="flex items-center justify-center gap-2 mt-3 flex-wrap text-xs text-gray-500">
           <span>Örnekler:</span>
@@ -166,7 +172,7 @@ export default function WhoisPage() {
                     : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200"
                 }`}
               >
-                <Code className="w-3.5 h-3.5" /> Ham WHOIS Metni
+                <Code className="w-3.5 h-3.5" /> RDAP kayıt özeti
               </button>
             </div>
 
@@ -192,7 +198,7 @@ export default function WhoisPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                    Aktif / Kayıtlı
+                    RDAP kaydı bulundu
                   </span>
                 </div>
               </div>
@@ -209,10 +215,10 @@ export default function WhoisPage() {
 
                 <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800">
                   <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 block uppercase">
-                    Kayıtlı Kuruluş / Sahip
+                    Kayıtta bildirilen kuruluş
                   </span>
                   <p className="text-base font-bold text-gray-900 dark:text-gray-100 mt-1">
-                    {result.organization || "Gizli / Whois Korumalı"}
+                    {result.organization && result.organization !== "Unknown" ? result.organization : "Kayıtta belirtilmemiş"}
                   </p>
                 </div>
 
@@ -256,7 +262,7 @@ export default function WhoisPage() {
             </div>
           ) : (
             <div className="rounded-3xl bg-gray-950 border border-gray-800 p-6 font-mono text-xs text-emerald-400 overflow-x-auto whitespace-pre-wrap max-h-[500px] leading-relaxed">
-              {result.rawText || "Ham metin bulunamadı."}
+              {result.rawText || "Kayıt özeti yayımlanmamış."}
             </div>
           )}
         </div>
