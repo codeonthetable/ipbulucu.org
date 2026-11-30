@@ -47,6 +47,18 @@ class PageMetadata(HTMLParser):
             self.noindex |= "noindex" in a.get("content", "").lower()
 
 
+def content_digest(url, body):
+    if url == HOST + "/":
+        # home.php personalizes this one field. Hash the exported placeholder
+        # so different network connections produce the same publication receipt.
+        body = re.sub(
+            rb'(<strong\b[^>]*\bdata-ipb-initial="">)[^<]*(</strong>)',
+            lambda match: match[1] + "…".encode() + match[2],
+            body,
+        )
+    return hashlib.sha256(body).hexdigest()
+
+
 def run(args):
     urls = validate_urls(json.loads(args.urls.read_text()))
     key = args.key_file.read_text().strip()
@@ -67,7 +79,7 @@ def run(args):
         if (page.status_code != 200 or meta.canonical != url or meta.noindex
                 or "noindex" in page.headers.get("X-Robots-Tag", "").lower()):
             raise ValueError("Live page must be HTTP200, self-canonical and indexable")
-        digest = hashlib.sha256(page.content).hexdigest()
+        digest = content_digest(url, page.content)
         if accepted.get(url) != digest:
             pending[url] = digest
     report = {"checked_utc": datetime.now(timezone.utc).isoformat(),
