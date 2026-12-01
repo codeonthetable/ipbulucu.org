@@ -15,7 +15,7 @@ export async function generateStaticParams() { return ISPS_DATA.map(({slug}) => 
 export async function generateMetadata({params}: IspPageProps): Promise<Metadata> {
   const {slug}=await params; const isp=ISPS_DATA.find(x=>x.slug===slug);
   if(!isp) return {title:"Servis Sağlayıcı Bulunamadı"};
-  return {title:`${isp.name} IP Sorgulama, DNS Ayarları ve ${isp.asn} | IPBulucu.org`,description:isp.description,alternates:{canonical:`https://ipbulucu.org/isp/${isp.slug}/`}};
+  return {title:isp.dnsGuide ? `${isp.dnsGuide.heading} | IPBulucu.org` : `${isp.name} IP Sorgulama, DNS Ayarları ve ${isp.asn} | IPBulucu.org`,description:isp.description,alternates:{canonical:`https://ipbulucu.org/isp/${isp.slug}/`}};
 }
 export default async function IspPage({params}: IspPageProps) {
   const {slug}=await params; const isp=ISPS_DATA.find(x=>x.slug===slug); if(!isp) notFound();
@@ -30,8 +30,9 @@ export default async function IspPage({params}: IspPageProps) {
     <Link href="/" className="inline-flex items-center gap-2 text-blue-600"><ArrowLeft className="h-4 w-4"/>Ana Sayfaya Dön</Link>
     <header className="rounded-3xl border border-blue-100 dark:border-blue-900 bg-blue-50 dark:bg-gray-900 p-6 sm:p-10 space-y-4">
       <p className="flex gap-2 items-center text-sm text-blue-600"><Server className="w-4 h-4"/>{isp.asn} · RIPE NCC kaydı</p>
-      <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">{isp.name} IP Sorgulama ve DNS Ayarları</h1>
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">{isp.dnsGuide?.heading ?? `${isp.name} IP Sorgulama ve DNS Ayarları`}</h1>
       <p className="text-gray-600 dark:text-gray-300">{isp.description}</p>
+      {isp.dnsGuide && <a className="inline-block text-sm text-blue-600 underline" href={isp.dnsGuide.source}>{isp.dnsGuide.sourceLabel}</a>}
     </header>
     <nav aria-label="Sayfa bölümleri" className="flex flex-wrap gap-4 text-sm text-blue-600 underline"><a href="#dns-ayarlari">DNS adresi ve ayarları</a><a href="#telefonda-dns">Android / iPhone DNS kurulumu</a><a href="#ip-sorgulama">IP ve ASN sorgulama</a><a href="#wan-check">CGNAT ve WAN kontrolü</a></nav>
     <IspDnsGuide slug={isp.slug} name={isp.name} website={isp.website} />

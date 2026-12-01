@@ -8,6 +8,7 @@ export interface CitySeoData {
 }
 
 export interface IspSeoData {
+  dnsGuide?: { heading: string; source: string; sourceLabel: string };
   slug: string;
   name: string;
   asn: string;
@@ -278,7 +279,12 @@ export const ISPS_DATA: IspSeoData[] = [
     "asn": "AS9121",
     "country": "Türkiye",
     "website": "https://www.turktelekom.com.tr",
-    "description": "Türk Telekom bağlantınızın genel IP bilgisini sorgulayın; DNS ayarlarını, CGNAT belirtilerini ve AS9121 kayıt bilgisini kaynaklarıyla inceleyin.",
+    "description": "Türk Telekom’un Zyxel kılavuzundaki örnek WAN ekranında birincil DNS 195.175.39.50, ikincil DNS 195.175.39.49 olarak görünüyor. Kendi hattınıza atanan adresler için modeminizin Sistem Bilgisi bölümünü açıp WAN Bilgisi altındaki iki DNS satırını okuyun.",
+    "dnsGuide": {
+      "heading": "Türk Telekom DNS Adresleri ve IP Sorgulama",
+      "source": "https://www.turktelekom.com.tr/tt-destek/Documents/zyxel-ex3301-t0-fiber-modem-kullanim-kilavuzu.pdf#page=8",
+      "sourceLabel": "Türk Telekom modem kılavuzu, WAN ekranı (PDF, s. 8)"
+    },
     "registryHolder": "TTNet Turk Telekomunikasyon Anonim Sirketi",
     "registryCheckedAt": "25 Ekim 2026"
   },
@@ -288,7 +294,12 @@ export const ISPS_DATA: IspSeoData[] = [
     "asn": "AS34984",
     "country": "Türkiye",
     "website": "https://www.superonline.net",
-    "description": "Turkcell Superonline bağlantınızın genel IP bilgisini sorgulayın; DNS ayarlarını, CGNAT belirtilerini ve AS34984 kayıt bilgisini kaynaklarıyla inceleyin.",
+    "description": "Tek cihazda DNS değiştirmek için aşağıdan işletim sisteminizi seçin. Ev ağında modemin DNS ayarını kullanan cihazlar için modem arayüzünde İnternet veya WAN ayarlarını açın. Önceki DNS seçimini not edin, seçtiğiniz hizmetin birincil ve ikincil adreslerini girip kaydedin. Bağlantı aksarsa önceki seçimi geri yükleyin.",
+    "dnsGuide": {
+      "heading": "Superonline DNS Ayarları ve IP Sorgulama",
+      "source": "https://www.superonline.net/blog/dns-nedir",
+      "sourceLabel": "Superonline’ın cihaz ve modem için DNS ayarları rehberi"
+    },
     "registryHolder": "TELLCOM-AS Superonline Iletisim Hizmetleri A.S.",
     "registryCheckedAt": "25 Ekim 2026"
   },
