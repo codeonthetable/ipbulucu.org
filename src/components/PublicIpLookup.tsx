@@ -115,6 +115,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   </div>}
   {primaryHeading && <div className="space-y-2">
    <button type="button" disabled={busy} onClick={()=>{setQuery("");void lookup();}} className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 disabled:opacity-50">IP adresimi yeniden kontrol et</button>
+   <p><a href="#cihazimdaki-ip" className="text-sm text-blue-700 underline dark:text-blue-300">Cihazımdaki IP adresi neden farklı?</a></p>
    {comparison && <p role="status" className="text-sm">{comparison}</p>}
   </div>}
   {primaryHeading ? <details ref={searchDisclosure} className="space-y-3">
