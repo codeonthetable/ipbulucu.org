@@ -118,10 +118,12 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
    <p><a href="#cihazimdaki-ip" className="text-sm text-blue-700 underline dark:text-blue-300">Cihazımdaki IP adresi neden farklı?</a></p>
    {comparison && <p role="status" className="text-sm">{comparison}</p>}
   </div>}
-  {primaryHeading ? <details ref={searchDisclosure} className="space-y-3">
+  {primaryHeading ? <div className="space-y-3">
+   <Link href="/ip-sorgulama/" className="inline-block text-blue-700 underline dark:text-blue-300">IP sorgulama aracıyla konum ve sağlayıcı bilgilerine bak</Link>
+   <details ref={searchDisclosure} className="space-y-3">
    <summary className="cursor-pointer font-semibold text-blue-700 dark:text-blue-300">Başka bir IP veya alan adı sorgula</summary>
    {searchForm}
-  </details> : searchForm}
+  </details></div> : searchForm}
   <div aria-live="polite" aria-busy={busy} className="min-h-20">{error&&<p role="alert" className="text-red-600">{error}</p>}{result&&<>{(!primaryHeading || !ownResult) && addressSummary}{result.geoStatus==="unavailable"&&<p className="text-amber-700 dark:text-amber-300 text-sm mt-3">{en?"IP detected. The location provider is unavailable; no substitute location is shown.":"IP tespit edildi. Konum sağlayıcısına ulaşılamıyor; yerine örnek konum gösterilmiyor."}</p>}<dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">{cells.map(([label,value])=><div key={label} className="rounded-xl bg-slate-50 dark:bg-slate-950 p-4"><dt className="text-xs text-slate-500 mb-2">{label}</dt><dd className="font-semibold break-words">{value||unknown}</dd></div>)}</dl></>}</div>
   <p className="text-sm text-slate-500">{en?"An IP lookup cannot establish a person's identity, street address, connection speed, VPN safety or CGNAT status.":"IP sorgusu bir kişinin kimliğini, ev adresini, hat hızını, VPN güvenliğini veya CGNAT durumunu kesin olarak belirleyemez."}</p><Link href={en?"/en/tools/":"/araclar/"} className="inline-block text-blue-600 font-semibold">{en?"DNS, Whois, SSL and network tools →":"DNS, Whois, SSL ve ağ araçları →"}</Link>
  </section>{searchFirst && result && <IpMap key={result.ip} lat={result.geoStatus==="available"?result.latitude:null} lng={result.geoStatus==="available"?result.longitude:null} city={result.city} country={result.country} source={result.source} lang={lang}/>}

@@ -8,7 +8,7 @@ import { generateBreadcrumbSchema } from "@/lib/schemas";
 
 const url = "https://ipbulucu.org/ip-sorgulama/";
 const title = "IP Adresi Sorgulama – IP Konumu ve İnternet Sağlayıcısı";
-const description = "Genel IP adresinizi görün veya başka bir IPv4, IPv6 ya da alan adını sorgulayın. Yaklaşık konumu, internet sağlayıcısını ve ASN bilgisini kontrol edin.";
+const description = "Bir IPv4, IPv6 veya alan adı girerek IP adresini sorgulayın. Yaklaşık konumu, internet sağlayıcısını ve ASN bilgisini kontrol edin.";
 export const metadata: Metadata = {
   title, description,
   alternates: { canonical: url },
@@ -25,10 +25,10 @@ export default function IpLookupPage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
     <header className="space-y-3">
       <h1 className="text-3xl font-bold tracking-tight md:text-5xl">IP adresi sorgulama</h1>
-      <p>Aşağıda internete hangi IP adresiyle bağlandığınızı görebilirsiniz. Elinizdeki bir IP adresini veya alan adını kutuya yazdığınızda, kayıtta varsa ülke, şehir, internet sağlayıcısı ve ağ numarası (ASN) gösterilir.</p>
+      <p>Bir IP adresi veya alan adı girin. Sonuçta adresin hangi ağa ait olduğunu, varsa sağlayıcısını ve yaklaşık konumunu görebilirsiniz. Kendi bağlantınızı kontrol etmek için <a className="text-blue-600 underline" href="/">genel IP adresinizi görüntüleyin</a>.</p>
     </header>
-    <ConnectionAddress />
     <PublicIpLookup searchFirst title="IP veya alan adı sorgula" placeholder="IPv4, IPv6 veya alan adı" buttonLabel="Sorgula" />
+    <ConnectionAddress />
     <section className="space-y-4 leading-relaxed">
       <h2 className="text-2xl font-bold">Bir web sitesinin IP adresi nasıl bulunur?</h2>
       <p>Sorgu kutusuna sitenin alan adını yazın. Örneğin <strong>ipbulucu.org</strong> yazıp Sorgula’ya bastığınızda araç alan adını bir IPv4 adresine çözer ve o adresin ağ bilgilerini getirir. Elinizde zaten bir IPv4 veya IPv6 adresi varsa doğrudan onu girebilirsiniz.</p>

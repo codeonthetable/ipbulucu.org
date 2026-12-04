@@ -13,7 +13,7 @@ import {
   Activity,
   ArrowRight,
 } from "lucide-react";
-import InteractiveIpFinder from "@/components/InteractiveIpFinder";
+import DeviceGuideLookup from "@/components/DeviceGuideLookup";
 import FaqAccordion from "@/components/FaqAccordion";
 import AdPlaceholder from "@/components/AdPlaceholder";
 import { generateBreadcrumbSchema } from "@/lib/schemas";
@@ -111,6 +111,7 @@ export default function IpDetectionGuidePage() {
         <p className="text-base md:text-lg text-gray-600 dark:text-slate-300 leading-relaxed">
           Bir cihazı ev ağında bulmak için o cihazın ağ ayarlarındaki IP adresini okuyun.
           Modem ayarlarını açmak için aynı ekrandaki ağ geçidine bakın.
+          İnternette hangi adresinizin göründüğünü öğrenmek için <a href="/" className="text-blue-600 underline">genel IP adresinizi gösterin</a>.
           Elinizde bir IP varsa <Link href="/ip-sorgulama/" className="text-blue-600 underline">IP adresi sorgulama aracında</Link> hangi ağa ait olduğunu ve yaklaşık konumunu görebilirsiniz.
         </p>
       </div>
@@ -185,12 +186,7 @@ export default function IpDetectionGuidePage() {
         </p>
       </div>
 
-      {/* Live Tool */}
-      <InteractiveIpFinder
-        defaultTitle="Bağlantım internette hangi IP ile görünüyor?"
-        placeholder="Kendi IP'niz veya sorgulamak istediğiniz IP..."
-        buttonLabel="IP'yi Tespit Et"
-      />
+      <DeviceGuideLookup />
 
       <noscript><a className="underline" href="/api/ip?format=text">Genel IP adresimi düz metin olarak göster</a></noscript>
 
