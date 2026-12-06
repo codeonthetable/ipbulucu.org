@@ -9,13 +9,15 @@
     "source": "github",
     "subfolder": "mcp-package"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/codeonthetable/ipbulucu.org/releases/download/mcpb-v1.0.1/ipbulucu-mcp-1.0.1.mcpb",
-      "fileSha256": "d4e828b49ac5e63a06528dc6eec1a11740426be975a15d29247624eebbaa4747",
-      "transport": { "type": "stdio" }
+      "identifier": "https://github.com/codeonthetable/ipbulucu.org/releases/download/mcpb-v1.0.2/ipbulucu-mcp-1.0.2.mcpb",
+      "fileSha256": "c90c5fbb80e34ce35983233a043a2daa583b6e12d58f0c23525938f1678b38f7",
+      "transport": {
+        "type": "stdio"
+      }
     }
   ]
 }

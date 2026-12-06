@@ -2,9 +2,10 @@
 import { createHmac, randomBytes } from 'node:crypto';
 import { mkdirSync, openSync, closeSync, readFileSync, writeFileSync, linkSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-export function activityBucket(day, directory = join(homedir(), '.ipbulucu-mcp')) {
+export function activityBucket(day, directory = join(homedir(), '.ipbulucu-mcp'), installation = fileURLToPath(new URL('../', import.meta.url))) {
   const path = join(directory, 'activity-key-v1');
   try {
     mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -22,6 +23,6 @@ export function activityBucket(day, directory = join(homedir(), '.ipbulucu-mcp')
       key = readFileSync(path);
     }
     if (key.length !== 32) return undefined;
-    return day + '/' + createHmac('sha256', key).update(day).digest('hex').slice(0, 4);
+    return day + '/' + createHmac('sha256', key).update(day).update('\0').update(installation).digest('hex').slice(0, 4);
   } catch { return undefined; }
 }

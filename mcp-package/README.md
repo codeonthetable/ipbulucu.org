@@ -1,14 +1,14 @@
-# IPBulucu MCP · 1.0.1
+# IPBulucu MCP · 1.0.2
 
 A local **stdio MCP server** for five existing IPBulucu tools. No API key is required. It runs on your machine and makes HTTPS calls to `ipbulucu.org`. Requires Node.js 20+ (provided by some MCPB-compatible clients). This is not a hosted MCP URL or a client-store approval.
 
 ## Desktop bundle / Masaüstü paketi
 
-Download [ipbulucu-mcp-1.0.1.mcpb](https://github.com/codeonthetable/ipbulucu.org/releases/download/mcpb-v1.0.1/ipbulucu-mcp-1.0.1.mcpb) and its [SHA256SUMS](https://github.com/codeonthetable/ipbulucu.org/releases/download/mcpb-v1.0.1/ipbulucu-mcp-1.0.1.mcpb.SHA256SUMS). Import the bundle in a client that supports MCPB, such as Claude Desktop. Review the tool permissions before enabling it. All runtime dependencies are included; no npm install or API key is needed for this bundle. The client must supply a compatible Node runtime.
+Download [ipbulucu-mcp-1.0.2.mcpb](https://github.com/codeonthetable/ipbulucu.org/releases/download/mcpb-v1.0.2/ipbulucu-mcp-1.0.2.mcpb) and its [SHA256SUMS](https://github.com/codeonthetable/ipbulucu.org/releases/download/mcpb-v1.0.2/ipbulucu-mcp-1.0.2.mcpb.SHA256SUMS). Import the bundle in a client that supports MCPB, such as Claude Desktop. Review the tool permissions before enabling it. All runtime dependencies are included; no npm install or API key is needed for this bundle. The client must supply a compatible Node runtime.
 
 Türkçe: MCPB dosyasını indirip destekleyen istemcide içe aktarın. Araç izinlerini inceleyerek etkinleştirin. Paket bağımlılıkları içerir; npm kurulumu veya API anahtarı istemez. Sorgular IPBulucu'ya gönderilir; aşağıdaki gizlilik ve kapsam bilgilerini okuyun.
 
-The alternative website tarball below is the prior 1.0.0 release. Protocol tests cover the extracted bundle with current and legacy SDK clients; a native-client installation is a separate check. The bundle is not code-signed; SHA-256 verifies its integrity against the release, not publisher identity.
+The alternative website tarball below is also version 1.0.2. Protocol tests cover the extracted bundle with current and legacy SDK clients; a native-client installation is a separate check. The bundle is not code-signed; SHA-256 verifies its integrity against the release, not publisher identity.
 
 ## Install / Kurulum
 
@@ -17,7 +17,7 @@ The alternative command-line installation uses a versioned **website tarball**, 
 Check the command before adding it to your MCP client (this prints the version without calling the API):
 
 ```sh
-npx --yes --package=https://ipbulucu.org/downloads/ipbulucu-mcp-1.0.0.tgz -- ipbulucu-mcp --version
+npx --yes --package=https://ipbulucu.org/downloads/ipbulucu-mcp-1.0.2.tgz -- ipbulucu-mcp --version
 ```
 
 Use the following entry in a client that accepts a `mcpServers` stdio configuration. On Windows use `npx.cmd` as the command. Other clients may use a different wrapper around the same command and arguments.
@@ -29,7 +29,7 @@ Use the following entry in a client that accepts a `mcpServers` stdio configurat
       "command": "npx",
       "args": [
         "--yes",
-        "--package=https://ipbulucu.org/downloads/ipbulucu-mcp-1.0.0.tgz",
+        "--package=https://ipbulucu.org/downloads/ipbulucu-mcp-1.0.2.tgz",
         "--",
         "ipbulucu-mcp"
       ]
@@ -40,7 +40,7 @@ Use the following entry in a client that accepts a `mcpServers` stdio configurat
 
 Türkçe: Komut yerel stdio bağlantısı açar; uzaktan MCP adresi değildir. İstemciye yukarıdaki komut ve argümanları tanımlayın. Başlangıçta otomatik API sorgusu yapılmaz. API anahtarı gerekmez. İlk kurulum paket bağımlılıklarını npm kayıt deposundan indirir; bağımlılık sürümleri `npm-shrinkwrap.json` ile sabitlenmiştir.
 
-For an installation you manage yourself, download the archive and [SHA256SUMS](https://ipbulucu.org/downloads/ipbulucu-mcp-1.0.0.SHA256SUMS), verify the SHA-256 locally, then `npm install --ignore-scripts ./ipbulucu-mcp-1.0.0.tgz` in an empty directory. Configure your client to run that directory's `node_modules/.bin/ipbulucu-mcp`. The checksum checks integrity against the published artifact; it is not a publisher signature.
+For an installation you manage yourself, download the archive and [SHA256SUMS](https://ipbulucu.org/downloads/ipbulucu-mcp-1.0.2.SHA256SUMS), verify the SHA-256 locally, then `npm install --ignore-scripts ./ipbulucu-mcp-1.0.2.tgz` in an empty directory. Configure your client to run that directory's `node_modules/.bin/ipbulucu-mcp`. The checksum checks integrity against the published artifact; it is not a publisher signature.
 
 ## Tools and a first useful task
 
@@ -67,13 +67,14 @@ Results have a `source` and `data` object, also serialized as text for clients w
 - For deliberate QA only, set the process environment `IPBULUCU_CONTEXT=operational_qa`. The server then sends the fixed QA label, and private counters classify the request as QA instead of normal MCP use. Other environment values do not add headers.
 - Starting the server, listing tools and checking the version perform no API calls. There is no background polling, file browsing tool, shell execution tool, alert service or paid plan.
 
-### Optional active usage measurement (bundle 1.0.1)
-Off by default. Enable **Share daily active usage** in a compatible client or set `IPBULUCU_USAGE_METRICS=true`. Only an actual tool call carries a rotating UTC-day bucket. A local random key under `~/.ipbulucu-mcp/activity-key-v1` stays on the device. The service counts occupied buckets on successful HTTP requests; repeated calls share a bucket that day. Profiles sharing an OS account share a key, and buckets may collide. Disable the setting to stop participation. No launch pings are sent. QA calls never participate.
+### İsteğe bağlı günlük ölçüm / Optional daily measurement
 
-Türkçe: Günlük aktif kullanım ölçümü isteğe bağlıdır. Etkinleştirildiğinde yalnızca araç çağrısına o güne özgü bir sayı eklenir. Yerel anahtar cihazda kalır. Paylaşılan işletim sistemi profilleri birlikte sayılır.
+Masaüstünde **Share daily active usage** seçeneği veya komut satırı yapılandırmasında `IPBULUCU_USAGE_METRICS=true` ile katılabilirsiniz. Varsayılan ayar kapalıdır. Bir UTC günü içinde başarılı istek yapan aynı paket dizini aynı işletim sistemi profilinde bir kez sayılabilir. Dizin taşınırsa veya profil değişirse yeni bir kopya olarak sayılabilir. Sunucuya dizin yolu veya kalıcı bir kimlik gönderilmez.
+
+Participation is off by default. Enable **Share daily active usage** or set `IPBULUCU_USAGE_METRICS=true` in the MCP client's environment. Only tool calls send a rotating daily bucket. The package directory and local key stay on the device. The service estimates active copies per OS profile on successful HTTP requests. Moved copies can count again and buckets can collide.
 
 ## Source and verification
 
-The bundle source is in [`mcp-package/`](https://github.com/codeonthetable/ipbulucu.org/tree/mcpb-v1.0.1/mcp-package); the original tarball remains at the `mcp-v1.0.0` tag. From that directory, run `npm ci --ignore-scripts` then `npm test`. Tests use official MCP clients with local API fixtures and verify both legacy and current stdio connections; they create no production API traffic. Build a bundle with `node scripts/build-bundle.mjs /absolute/output/directory`.
+The bundle source is in [`mcp-package/`](https://github.com/codeonthetable/ipbulucu.org/tree/mcpb-v1.0.2/mcp-package); the original tarball remains at the `mcp-v1.0.0` tag. From that directory, run `npm ci --ignore-scripts` then `npm test`. Tests use official MCP clients with local API fixtures and verify both legacy and current stdio connections; they create no production API traffic. Build a bundle with `node scripts/build-bundle.mjs /absolute/output/directory`.
 
 The official MCP TypeScript SDK implements protocol negotiation and schemas: [stdio](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/serving/stdio.md), [testing](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/testing.md). An installed integration and package downloads do not establish real adoption.
