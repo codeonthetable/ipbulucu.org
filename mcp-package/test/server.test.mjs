@@ -170,7 +170,7 @@ test('activity participation requires opt-in and excludes QA', async t => {
     const seen = [];
     const c = await harness(t, { measureActivity, operationalQa,
       fetchImpl: async (url, options) => {
-        seen.push(new Headers(options.headers).get('X-IPBulucu-Activity'));
+        seen.push(new Headers(options.headers).get('X-IPBulucu-Install-Activity'));
         return reply({ success:true });
       }
     });

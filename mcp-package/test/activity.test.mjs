@@ -14,3 +14,13 @@ test('separate processes sharing a profile can reproduce a daily bucket', () => 
     assert.equal(activityBucket('2026-11-25', join(dir,'activity-key-v1','child')), undefined);
   } finally { rmSync(dir, { recursive: true }); }
 });
+test('one installation is stable within a day and paths never enter the header', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ipbulucu-instance-'));
+  try {
+    const days = ['2026-12-01','2026-12-02','2026-12-03'];
+    const sequence = copy => days.map(day => activityBucket(day, dir, copy));
+    assert.deepEqual(sequence('/client-a'), sequence('/client-a'));
+    assert.notDeepEqual(sequence('/client-a'), sequence('/client-b'));
+    for (const tag of sequence('/client-a')) assert.match(tag, /^[\d-]+\/[a-f0-9]{4}$/);
+  } finally { rmSync(dir, { recursive: true }); }
+});

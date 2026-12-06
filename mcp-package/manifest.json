@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "ipbulucu-mcp",
   "display_name": "IPBulucu Network Tools",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "IP, DNS, single TCP port, partial DNSBL and IPv4 subnet tools through ipbulucu.org.",
   "author": {
     "name": "IPBulucu",
@@ -52,7 +52,7 @@
     "usage_metrics": {
       "type": "boolean",
       "title": "Share daily active usage",
-      "description": "Optional. On tool calls only, share a rotating daily bucket to estimate active MCP profiles.",
+      "description": "Optional. On tool calls only, share a rotating daily bucket to estimate active MCP installations per local profile. Repeated calls from the same package directory count once per UTC day.",
       "required": false,
       "default": false
     }

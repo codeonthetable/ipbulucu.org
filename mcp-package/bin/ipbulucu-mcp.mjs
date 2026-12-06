@@ -3,7 +3,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { createServer } from '../src/server.mjs';
 
 if (process.argv.includes('--version')) {
-  process.stdout.write('ipbulucu-mcp 1.0.1\n');
+  process.stdout.write('ipbulucu-mcp 1.0.2\n');
 } else if (process.argv.length > 2) {
   process.stderr.write('Usage: ipbulucu-mcp [--version]\n');
   process.exitCode = 1;
