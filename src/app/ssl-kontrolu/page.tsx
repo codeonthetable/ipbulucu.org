@@ -1,4 +1,5 @@
 "use client";
+import { sslHost } from "@/lib/ssl-host";
 import { toolFetch } from "@/lib/usage";
 
 import { useState } from "react";
@@ -44,7 +45,7 @@ const SSL_FAQS = [
   },
   {
     question: "Let's Encrypt ile ücretli SSL sertifikaları arasındaki fark nedir?",
-    answer: "Let's Encrypt ücretsiz 90 günlük sertifikalar sunar ve otomatik yenilenebilir. Ücretli sertifikalar (DigiCert, Sectigo) ise genellikle kurumsal doğrulama (OV/EV), garanti sigortası ve 1 yıllık süre sunar; şifreleme kalitesi açısından ikisi de aynı 256-bit AES şifrelemeyi kullanır.",
+    answer: "Ücretsiz ve ücretli sertifikalar alan adını doğrulayabilir. Bazı ücretli sertifikalarda kuruluşun kimliği de doğrulanır. Bağlantıda kullanılan şifreyi sunucu ve istemci belirler. Bu araçta sertifikanın bitiş tarihini ve test bağlantısında kullanılan şifreyi görebilirsiniz.",
   },
 ];
 
@@ -59,12 +60,19 @@ export default function SslCheckPage() {
   const handleCheck = async (targetHost: string) => {
     if (!targetHost.trim()) return;
 
+    const hostname = sslHost(targetHost);
+    if (!hostname) {
+      setResult(null);
+      setError("Alan adı veya kullanıcı bilgisi içermeyen bir HTTP(S) bağlantısı girin. Sertifika kontrolü 443 numaralı portu kullanır.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setResult(null);
 
     try {
-      const res = await toolFetch(`/api/ssl?host=${encodeURIComponent(targetHost.trim())}`, undefined, "user");
+      const res = await toolFetch(`/api/ssl?host=${encodeURIComponent(hostname)}`, undefined, "user");
       const data = await res.json();
       if (!res.ok || data.success === false || data.error) throw new Error(data.error || "SSL sertifikası kontrol edilemedi.");
       setResult(data);
@@ -105,7 +113,7 @@ export default function SslCheckPage() {
             type="text"
             value={host}
             onChange={(e) => setHost(e.target.value)}
-            placeholder="Alan adı girin (Örn: google.com veya siteniz.com)"
+            placeholder="Alan adı veya HTTPS bağlantısı"
             className="w-full px-5 py-4 pl-12 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base shadow-sm"
           />
           <Globe className="w-5 h-5 text-gray-400 absolute left-4 pointer-events-none" />

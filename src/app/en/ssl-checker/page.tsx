@@ -1,4 +1,5 @@
 "use client";
+import { sslHost } from "@/lib/ssl-host";
 import { toolFetch } from "@/lib/usage";
 
 import { useState } from "react";
@@ -25,12 +26,19 @@ export default function EnglishSslCheckerPage() {
   const handleCheck = async (targetHost: string) => {
     if (!targetHost.trim()) return;
 
+    const hostname = sslHost(targetHost);
+    if (!hostname) {
+      setResult(null);
+      setError("Enter a domain or HTTP(S) URL without credentials. The certificate check uses port 443.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setResult(null);
 
     try {
-      const res = await toolFetch(`/api/ssl?host=${encodeURIComponent(targetHost.trim())}`, undefined, "user");
+      const res = await toolFetch(`/api/ssl?host=${encodeURIComponent(hostname)}`, undefined, "user");
       const data = await res.json();
       if (!res.ok || data.success === false || data.error) throw new Error(data.error || "Failed to inspect SSL certificate.");
       setResult(data);
@@ -70,7 +78,7 @@ export default function EnglishSslCheckerPage() {
             type="text"
             value={host}
             onChange={(e) => setHost(e.target.value)}
-            placeholder="e.g. google.com or github.com"
+            placeholder="Domain or HTTPS link"
             className="w-full pl-12 pr-28 py-3.5 text-sm sm:text-base rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-gray-900 dark:text-white shadow-lg shadow-gray-100/50 dark:shadow-none transition-all"
           />
           <button
