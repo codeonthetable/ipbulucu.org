@@ -189,6 +189,12 @@ export default function WhoisPage() {
 
           {activeTab === "summary" ? (
             <div className="rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-6 sm:p-8 shadow-sm">
+              {(result.networkName || result.networkRange) && (
+                <dl className="col-span-full mb-4 space-y-2 break-words">
+                  {result.networkName && <div><dt className="font-semibold">Ağ adı</dt><dd>{result.networkName}</dd></div>}
+                  {result.networkRange && <div><dt className="font-semibold">Kayıtlı IP aralığı</dt><dd className="font-mono break-all">{result.networkRange.start} – {result.networkRange.end}</dd></div>}
+                </dl>
+              )}
               <div className="flex items-center justify-between pb-6 border-b border-gray-100 dark:border-gray-800 mb-6 flex-wrap gap-2">
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
