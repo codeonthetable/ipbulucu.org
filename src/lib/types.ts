@@ -105,6 +105,8 @@ export interface ClientDeviceInfo {
 }
 
 export interface WhoisRecord {
+  networkName?: string | null;
+  networkRange?: { start: string; end: string } | null;
   domainOrIp: string;
   registrar?: string;
   registrarUrl?: string;

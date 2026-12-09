@@ -177,6 +177,12 @@ export default function EnglishWhoisPage() {
 
           {activeTab === "summary" ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {(result.networkName || result.networkRange) && (
+                <dl className="col-span-full mb-4 space-y-2 break-words">
+                  {result.networkName && <div><dt className="font-semibold">Network name</dt><dd>{result.networkName}</dd></div>}
+                  {result.networkRange && <div><dt className="font-semibold">Registered IP range</dt><dd className="font-mono break-all">{result.networkRange.start} – {result.networkRange.end}</dd></div>}
+                </dl>
+              )}
               <div className="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800">
                 <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                   <Shield className="w-4 h-4 text-blue-500" />
