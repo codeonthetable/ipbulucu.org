@@ -19,7 +19,18 @@ if (!filter_var($ip, FILTER_VALIDATE_IP)) {
     if (!filter_var($ip, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) || strpos($ip, '.') === false) {
         http_response_code(400); echo json_encode(['success'=>false,'error'=>'invalid_ip_or_domain']); exit;
     }
-    $ip = gethostbyname($ip);
+    $host = $ip;
+    $ip = gethostbyname($host);
+    if ($ip === $host) {
+        // An IPv6-only domain has no address in the IPv4 resolver.
+        $records = @dns_get_record($host, DNS_AAAA);
+        foreach (is_array($records) ? $records : [] as $record) {
+            if (isset($record['ipv6']) && ipb_public_ip($record['ipv6'])) {
+                $ip = $record['ipv6'];
+                break;
+            }
+        }
+    }
 }
 if (!ipb_public_ip($ip)) {
     http_response_code(400); echo json_encode(['success'=>false,'error'=>'public_ip_required']); exit;
