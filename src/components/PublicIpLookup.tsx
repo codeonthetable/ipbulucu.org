@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {calculateIpFormats} from "@/lib/ip-formats";
+import {lookupTarget} from "@/lib/lookup-target";
 import {Search,Copy,Check,Globe} from "lucide-react";
 import {toolFetch,usageEvent} from "@/lib/usage";
 import IpMap from "./IpMap";
@@ -30,7 +31,7 @@ function AddressLine({address, label, lang}: {address: string; label: string; la
  </>;
 }
 
-export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,showDetails=false,searchFirst=false,primaryHeading=false,children}:{lang?:"tr"|"en";title?:string;placeholder?:string;buttonLabel?:string;showDetails?:boolean;searchFirst?:boolean;primaryHeading?:boolean;children?:React.ReactNode}) {
+export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,showDetails=false,searchFirst=false,acceptUrl=false,primaryHeading=false,children}:{lang?:"tr"|"en";title?:string;placeholder?:string;buttonLabel?:string;showDetails?:boolean;searchFirst?:boolean;acceptUrl?:boolean;primaryHeading?:boolean;children?:React.ReactNode}) {
  const en=lang==="en";
  const Heading = primaryHeading ? "h1" : "h2";
  const [ownResult,setOwnResult]=useState(false);
@@ -47,6 +48,15 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   request.current?.abort(); const controller=new AbortController(); request.current=controller;
   setBusy(true);setError("");setResult(null);
   try {
+   if (acceptUrl && value) {
+    const target = lookupTarget(value);
+    if (!target) {
+     setError("Geçerli bir IP adresi, alan adı veya HTTP(S) bağlantısı girin. Kullanıcı bilgisi içeren bağlantılar kabul edilmez.");
+     return;
+    }
+    value = target;
+    setQuery(target);
+   }
    const params=new URLSearchParams({format:"json"}); if(value.trim()) params.set("ip",value.trim());
    const response=await toolFetch(`/api/ip?${params}`,{signal:controller.signal,cache:"no-store"},interaction);
    const data:IpResult=await response.json();
@@ -92,9 +102,9 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
    event.preventDefault();
    if (!requiresTarget || query.trim()) void lookup(query);
   }} className="flex flex-col sm:flex-row gap-3">
-   <label className="sr-only" htmlFor="public-ip-query">{en ? "IP address or domain" : "IP adresi veya alan adı"}</label>
+   <label className="sr-only" htmlFor="public-ip-query">{acceptUrl ? "IP adresi, alan adı veya bağlantı" : en ? "IP address or domain" : "IP adresi veya alan adı"}</label>
    <input id="public-ip-query" required={requiresTarget} value={query} onChange={event => setQuery(event.target.value)}
-    maxLength={253} spellCheck={false} autoComplete="off" placeholder={placeholder || (en ? "IP or domain, e.g. 1.1.1.1" : "IP veya alan adı, ör. 1.1.1.1")}
+    aria-describedby={acceptUrl ? "lookup-hint" : undefined} maxLength={acceptUrl ? 8192 : 253} spellCheck={false} autoComplete="off" placeholder={placeholder || (en ? "IP or domain, e.g. 1.1.1.1" : "IP veya alan adı, ör. 1.1.1.1")}
     className="flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent p-3" />
    <button disabled={busy || (requiresTarget && !query.trim())}
     className="rounded-xl bg-blue-600 text-white px-5 py-3 disabled:opacity-50 flex items-center justify-center gap-2">
@@ -105,7 +115,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   </form>
  );
  return <><section className="rounded-3xl border border-blue-200 dark:border-blue-900 bg-white dark:bg-slate-900 p-6 md:p-8 shadow-sm space-y-6">
-  <div><div className="flex items-center gap-2 text-blue-600 text-sm font-semibold mb-3"><Globe size={18}/> IPBulucu.org</div><Heading className="text-2xl md:text-3xl font-bold">{title||(en?"What is my IP address?":"IP adresim nedir?")}</Heading><p className="text-sm text-slate-500 mt-3">{primaryHeading ? "Bu siteye bağlanırken görünen genel IP adresiniz aşağıda. VPN kullanıyorsanız burada VPN çıkışının adresini görebilirsiniz." : searchFirst ? "Bir genel IP adresi veya alan adı girin. Kendi bağlantınızı sorgulamak için IP adresim düğmesini kullanın." : en?"Find your public IPv4/IPv6 address or look up an IP or domain. Location is approximate.":"Genel IPv4/IPv6 adresinizi görün veya bir IP / alan adı sorgulayın. Konum bilgisi yaklaşık bir tahmindir."}</p></div>
+  <div><div className="flex items-center gap-2 text-blue-600 text-sm font-semibold mb-3"><Globe size={18}/> IPBulucu.org</div><Heading className="text-2xl md:text-3xl font-bold">{title||(en?"What is my IP address?":"IP adresim nedir?")}</Heading><p id={acceptUrl ? "lookup-hint" : undefined} className="text-sm text-slate-500 mt-3">{acceptUrl ? "Bir bağlantı yapıştırırsanız tarayıcı yalnızca alan adını veya IP adresini sorgular. Sayfa yolu ve bağlantı parametreleri sorguya eklenmez." : primaryHeading ? "Bu siteye bağlanırken görünen genel IP adresiniz aşağıda. VPN kullanıyorsanız burada VPN çıkışının adresini görebilirsiniz." : searchFirst ? "Bir genel IP adresi veya alan adı girin. Kendi bağlantınızı sorgulamak için IP adresim düğmesini kullanın." : en?"Find your public IPv4/IPv6 address or look up an IP or domain. Location is approximate.":"Genel IPv4/IPv6 adresinizi görün veya bir IP / alan adı sorgulayın. Konum bilgisi yaklaşık bir tahmindir."}</p></div>
   {primaryHeading && <noscript><a className="text-blue-600 underline" href="/api/ip?format=text">Genel IP adresimi düz metin olarak göster</a></noscript>}
   {primaryHeading && <div hidden={!connectionAddress && !busy && !!result} aria-live="polite" data-nosnippet="">
     {connectionAddress ? <AddressLine key={connectionAddress} address={connectionAddress} lang={lang} label="Bağlantınızın genel IP adresi" /> : <>

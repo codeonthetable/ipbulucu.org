@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 const questions = [
   { question: "IP adresi kime ait?", answer: "Sağlayıcı, kuruluş ve ASN alanları IP bloğunu işleten ağı tanımlar. Bir ev bağlantısında bunlar genellikle operatöre aittir. Abonenin adı ve açık adresi bu kayıtta yer almaz." },
-  { question: "Alan adıyla IP adresi nasıl bulunur?", answer: "Kutuya sitenin alan adını yazıp sorgulayın. Sonuçta çözümlenen genel IP adresini görürsünüz. Birden fazla sunucu veya içerik dağıtım ağı kullanan siteler farklı zamanlarda farklı adreslere çözümlenebilir." },
+  { question: "Alan adıyla IP adresi nasıl bulunur?", answer: "Kutuya alan adını yazın veya bağlantıyı yapıştırıp Sorgula’ya basın. Sonuçta çözümlenen genel IP adresini görürsünüz. Birden fazla sunucu veya içerik dağıtım ağı kullanan siteler farklı zamanlarda farklı adreslere çözümlenebilir." },
   { question: "Modemde gördüğüm IP ile buradaki IP neden farklı?", answer: "Wi-Fi ayarlarında cihazın yerel adresi görünür. Burada ise internete çıkarken görünen genel adresi sorgularsınız. Mobil ağ, VPN veya operatörün adres paylaşımı da hangi genel IP'nin göründüğünü etkileyebilir." },
 ];
 const breadcrumb = generateBreadcrumbSchema([{ name: "Ana sayfa", url: "/" }, { name: "IP sorgulama", url }]);
@@ -27,11 +27,11 @@ export default function IpLookupPage() {
       <h1 className="text-3xl font-bold tracking-tight md:text-5xl">IP adresi sorgulama</h1>
       <p>Bir IP adresi veya alan adı girin. Sonuçta adresin hangi ağa ait olduğunu, varsa sağlayıcısını ve yaklaşık konumunu görebilirsiniz. Kendi bağlantınızı kontrol etmek için <a className="text-blue-600 underline" href="/">genel IP adresinizi görüntüleyin</a>.</p>
     </header>
-    <PublicIpLookup searchFirst title="IP veya alan adı sorgula" placeholder="IPv4, IPv6 veya alan adı" buttonLabel="Sorgula" />
+    <PublicIpLookup searchFirst acceptUrl title="IP veya web sitesi sorgula" placeholder="IPv4, IPv6, alan adı veya bağlantı" buttonLabel="Sorgula" />
     <ConnectionAddress />
     <section className="space-y-4 leading-relaxed">
       <h2 className="text-2xl font-bold">Bir web sitesinin IP adresi nasıl bulunur?</h2>
-      <p>Sorgu kutusuna sitenin alan adını yazın. Örneğin <strong>ipbulucu.org</strong> yazıp Sorgula’ya bastığınızda araç alan adını bir IPv4 adresine çözer ve o adresin ağ bilgilerini getirir. Elinizde zaten bir IPv4 veya IPv6 adresi varsa doğrudan onu girebilirsiniz.</p>
+      <p>Sitenin bağlantısını kutuya yapıştırın ve Sorgula’ya basın. Örneğin <strong>https://ipbulucu.org/araclar/</strong> için yalnızca <strong>ipbulucu.org</strong> sorgulanır. Araç önce IPv4 adresini arar. IPv4 kaydı yoksa IPv6 adresini kontrol eder. Elinizde zaten bir IPv4 veya IPv6 adresi varsa doğrudan onu girebilirsiniz.</p>
       <p>Alan adı birden fazla adrese yönlenebilir. Hepsini karşılaştırmak için <Link href="/dns-sorgulama/" className="text-blue-600 underline">DNS sorgulamada</Link> IPv4 için A, IPv6 için AAAA kayıtlarına bakın. Bir içerik dağıtım ağı kullanılıyorsa görünen IP, isteği karşılayan ağın adresi olabilir.</p>
       <h3 className="text-xl font-semibold">Örnek sorgu sonucu nasıl okunur?</h3>
       <p><time dateTime="2026-11-25">25 Kasım 2026</time> tarihinde kendi alan adımızı sorguladık. Konum ve ağ verisini sağlayan ipwho.is, ülkeyi <strong>Türkiye</strong>, sağlayıcıyı <strong>IHS Kurumsal Teknoloji Hizmetleri A.S</strong>, ağ numarasını <strong>AS49126</strong> olarak döndürdü. Bunlar o gün çözümlenen sunucu adresine ait kayıtlardır. Site sahibinin veya ziyaretçinin yaşadığı yeri göstermez. Barındırma hizmeti değişirse aynı sorgunun yanıtı da değişebilir.</p>
