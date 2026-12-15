@@ -14,7 +14,7 @@ export default function HomePageClient({ faqs, lang = "tr" }: HomeProps) {
   const turkish = lang === "tr";
   return <div className="space-y-8">
     {!turkish && <h1 className="sr-only">IP lookup and network tools</h1>}
-    <PublicIpLookup lang={lang} showDetails primaryHeading={turkish}>
+    <PublicIpLookup lang={lang} showDetails acceptUrl={turkish} primaryHeading={turkish}>
       {turkish && <section aria-labelledby="cihazimdaki-ip" className="max-w-3xl space-y-4 leading-relaxed">
         <h2 id="cihazimdaki-ip" className="scroll-mt-24 text-2xl font-bold">Cihazımdaki IP adresi neden farklı?</h2>
         <p>Bu sayfanın üstünde internete çıkarken kullandığınız adresi görürsünüz. Evde aynı Wi-Fi ağına bağlı bir telefon ve bilgisayar, internette aynı IPv4 adresiyle görünebilir. Modem, gelen yanıtları her cihazın ağ içindeki adresine iletir.</p>
