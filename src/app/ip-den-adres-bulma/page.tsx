@@ -28,7 +28,7 @@ export default function IpLocationPage() {
       <h1 className="text-3xl font-bold tracking-tight md:text-5xl">IP adresinden konum bulma</h1>
       <p>Elinizdeki IP adresinin hangi ülke ve şehirle ilişkilendirildiğini sorgulayın. Veri kaynağı koordinat sunuyorsa yaklaşık konumu haritada görebilirsiniz.</p>
     </header>
-    <PublicIpLookup searchFirst title="IP konumunu sorgula" placeholder="IP adresi veya alan adı" buttonLabel="Konumu bul" />
+    <PublicIpLookup searchFirst acceptUrl title="IP konumunu sorgula" placeholder="IP adresi veya alan adı" buttonLabel="Konumu bul" />
     <FaqAccordion items={questions} />
     <nav aria-label="İlgili araçlar" className="flex flex-wrap gap-5 text-blue-600 underline">
       <Link href="/">Kendi IP adresimi öğren</Link><Link href="/ip-sorgulama/">IP ve operatör sorgulama</Link>

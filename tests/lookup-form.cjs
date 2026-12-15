@@ -1,0 +1,49 @@
+const fs=require('fs'),ts=require('typescript'),assert=require('node:assert/strict');
+const opts={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX};
+const transpile=path=>ts.transpileModule(fs.readFileSync('src/'+path,'utf8'),{compilerOptions:opts}).outputText;
+const requests=[],states=[],events=[];
+let home=false;
+let idx=0, effect;
+const modules={
+ 'react/jsx-runtime':require('react/jsx-runtime'),
+ react:{useState(initial){let i=idx++;if(!(i in states)) states[i]=initial;return [states[i],v=>states[i]=v]},useEffect(fn){effect=fn},useRef(current){return {current}}},
+ '@/lib/usage':{usageEvent:(...args)=>events.push(args),toolFetch:async(input,opts,interaction)=>{requests.push([input,interaction]);return {ok:false,json:async()=>({})}}}
+};
+function load(path){const exports={};new Function('exports','require',transpile(path))(exports,k=>modules[k]||{});return exports}
+modules['@/lib/ip-formats']=modules['./ip-formats']=load('lib/ip-formats.ts');
+modules['@/lib/lookup-target']=load('lib/lookup-target.ts');
+const Lookup=load('components/PublicIpLookup.tsx').default;
+function target(name, href){
+ idx=0;
+ function walk(node){if(node?.type===name && (!href || node.props.href===href))return node.props;for(const child of [node?.props?.children].flat())if(child?.props){let x=walk(child);if(x)return x}}
+ return walk(Lookup({searchFirst:!home,acceptUrl:true,primaryHeading:home}));
+}
+function submit(value){target('input').onChange({target:{value}});target('form').onSubmit({preventDefault(){}})}
+submit('https://example.org/path?key=discard#fragment');
+assert.deepEqual(requests,[['/api/ip?format=json&ip=example.org','user']]);
+assert.equal(target('input').value,'example.org');
+submit('https://a@example.org/');
+assert.equal(requests.length,1);
+global.window={location:{search:'?ip='+encodeURIComponent('https://example.com:8080/test?a=b')}};
+effect();
+assert.deepEqual(requests[1],['/api/ip?format=json&ip=example.com','auto']);
+target('form').children.at(-1).props.onClick();
+assert.deepEqual(requests[2],['/api/ip?format=json','user']);
+
+assert.equal(target('input')['aria-invalid'], undefined);
+home=true;
+states.length=0;
+submit('https://www.example.org/path?q=discard#section');
+assert.deepEqual(requests[3],['/api/ip?format=json&ip=www.example.org','user']);
+submit('ftp://example.org/');
+assert.equal(requests.length,4);
+assert.equal(target('input')['aria-invalid'],true);
+assert.equal(target('input')['aria-describedby'],'lookup-error lookup-hint');
+target('input').onChange({target:{value:'example.org'}});
+assert.equal(target('input')['aria-invalid'],undefined);
+target('a','/ip-sorgulama/').onClick();
+assert.deepEqual(events,[['tool_open',{tool_name:'ip',language:'tr',entry_point:'home_lookup'}]]);
+assert.equal(requests.length,4);
+target('button').onClick();
+assert.deepEqual(requests[4],['/api/ip?format=json','user']);
+console.log('PASS offline lookup, invalid input, own address and fixed navigation telemetry');
