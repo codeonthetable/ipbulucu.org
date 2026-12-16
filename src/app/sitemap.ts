@@ -1,3 +1,4 @@
+import { ROUTE_MAP } from "@/lib/i18n/routes";
 import { MetadataRoute } from "next";
 import { CITIES_DATA, ISPS_DATA, ASNS_DATA } from "@/lib/seo-data";
 import { PUBLISHED_CONTENT_DATES } from "@/lib/content-updates";
@@ -246,9 +247,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/en/chrome-extension/` },
   ];
   const allRoutes = [...extensionRoutes, ...turkishRoutes, ...englishRoutes, ...cityRoutes, ...ispRoutes, ...asnRoutes];
+  const canonical = (url: string) => url.endsWith("/") ? url : `${url}/`;
+  const published = new Set(allRoutes.map(({ url }) => canonical(url)));
+  const pairs = new Map<string, { tr: string; en: string }>();
+  for (const route of Object.values(ROUTE_MAP)) {
+    const tr = canonical(baseUrl + route.tr);
+    const en = canonical(baseUrl + route.en);
+    if (!published.has(tr) || !published.has(en)) continue;
+    const languages = { tr, en };
+    pairs.set(tr, languages);
+    pairs.set(en, languages);
+  }
+
   return allRoutes.map((route) => {
-    const url = route.url.endsWith("/") ? route.url : `${route.url}/`;
+    const url = canonical(route.url);
+    const languages = pairs.get(url);
     const lastModified = PUBLISHED_CONTENT_DATES[new URL(url).pathname];
-    return { ...route, url, ...(lastModified ? { lastModified } : {}) };
+    return {
+      ...route,
+      url,
+      ...(lastModified ? { lastModified } : {}),
+      ...(languages ? { alternates: { languages } } : {}),
+    };
   });
 }
