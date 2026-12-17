@@ -2,7 +2,7 @@ const fs=require('fs'),ts=require('typescript'),assert=require('node:assert/stri
 const opts={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX};
 const transpile=path=>ts.transpileModule(fs.readFileSync('src/'+path,'utf8'),{compilerOptions:opts}).outputText;
 const requests=[],states=[],events=[];
-let home=false;
+let home=false, manualOnly=false;
 let idx=0, effect;
 const modules={
  'react/jsx-runtime':require('react/jsx-runtime'),
@@ -16,7 +16,7 @@ const Lookup=load('components/PublicIpLookup.tsx').default;
 function target(name, href){
  idx=0;
  function walk(node){if(node?.type===name && (!href || node.props.href===href))return node.props;for(const child of [node?.props?.children].flat())if(child?.props){let x=walk(child);if(x)return x}}
- return walk(Lookup({searchFirst:!home,acceptUrl:true,primaryHeading:home}));
+ return walk(Lookup({manualOnly,searchFirst:!home,acceptUrl:true,primaryHeading:home}));
 }
 function submit(value){target('input').onChange({target:{value}});target('form').onSubmit({preventDefault(){}})}
 submit('https://example.org/path?key=discard#fragment');
@@ -47,3 +47,17 @@ assert.equal(requests.length,4);
 target('button').onClick();
 assert.deepEqual(requests[4],['/api/ip?format=json','user']);
 console.log('PASS offline lookup, invalid input, own address and fixed navigation telemetry');
+
+home=false;
+manualOnly=true;
+states.length=0;
+target('input');
+effect();
+assert.equal(requests.length,5,'guide must ignore prefilled URLs');
+assert.equal(target('input').value,'');
+submit('@example');
+assert.equal(requests.length,5);
+submit('https://example.org/private-path?code=discard#fragment');
+assert.deepEqual(requests[5],['/api/ip?format=json&ip=example.org','user']);
+assert.equal(requests.length,6);
+console.log('PASS no automatic guide lookup and no URL path or query in user lookup');

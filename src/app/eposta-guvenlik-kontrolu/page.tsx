@@ -1,4 +1,5 @@
 "use client";
+import { mailDomain } from "@/lib/mail-domain";
 import { toolFetch } from "@/lib/usage";
 
 import { useState } from "react";
@@ -66,7 +67,13 @@ export default function EmailSecurityPage() {
   const nullMx = result?.mx.records.length === 1 && result.mx.records[0].priority === 0 && result.mx.records[0].exchange === ".";
 
   const handleCheck = async (targetDomain: string) => {
-    if (!targetDomain.trim()) return;
+    const host = mailDomain(targetDomain);
+    if (!host) {
+      setResult(null);
+      setError("Geçerli bir alan adı veya tek bir e-posta adresi girin.");
+      return;
+    }
+    setDomain(host);
 
     setLoading(true);
     setError(null);
@@ -74,7 +81,7 @@ export default function EmailSecurityPage() {
 
     try {
       const res = await toolFetch(
-        `/api/email-security?domain=${encodeURIComponent(targetDomain.trim())}`, undefined, "user"
+        `/api/email-security?domain=${encodeURIComponent(host)}`, undefined, "user"
       );
       const data = await res.json();
       if (!res.ok || data.success === false || data.error) throw new Error(data.error || "E-posta güvenlik analizi yapılamadı.");
@@ -105,6 +112,8 @@ export default function EmailSecurityPage() {
 
       {/* Form */}
       <div className="max-w-2xl mx-auto">
+        <label className="block font-semibold" htmlFor="mail-domain">Alan adı veya e-posta adresi</label>
+        <p className="mt-1 mb-3 text-sm text-gray-600 dark:text-gray-300" id="mail-hint">E-posta adresi girerseniz yalnızca @ işaretinden sonraki alan adını sunucuya göndeririz. Sonuç alan adının DNS kayıtlarını gösterir.</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -114,9 +123,13 @@ export default function EmailSecurityPage() {
         >
           <input
             type="text"
-            aria-label="Alan adı"
+            id="mail-domain"
+            aria-describedby="mail-hint"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             value={domain}
-            onChange={(e) => setDomain(e.target.value)}
+            onChange={(e) => { setDomain(e.target.value); setError(null); }}
             placeholder="Alan adı girin (Örn: firmaniz.com)"
             className="w-full min-w-0 px-5 py-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base shadow-sm"
           />
@@ -151,7 +164,7 @@ export default function EmailSecurityPage() {
       </div>
 
       {error && (
-        <div className="max-w-2xl mx-auto p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm text-center">
+        <div role="alert" className="max-w-2xl mx-auto p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm text-center">
           {error}
         </div>
       )}
