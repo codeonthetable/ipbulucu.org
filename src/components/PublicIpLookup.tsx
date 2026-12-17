@@ -31,12 +31,12 @@ function AddressLine({address, label, lang}: {address: string; label: string; la
  </>;
 }
 
-export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,showDetails=false,searchFirst=false,acceptUrl=false,primaryHeading=false,children}:{lang?:"tr"|"en";title?:string;placeholder?:string;buttonLabel?:string;showDetails?:boolean;searchFirst?:boolean;acceptUrl?:boolean;primaryHeading?:boolean;children?:React.ReactNode}) {
+export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,showDetails=false,searchFirst=false,acceptUrl=false,manualOnly=false,primaryHeading=false,children}:{lang?:"tr"|"en";title?:string;placeholder?:string;buttonLabel?:string;showDetails?:boolean;searchFirst?:boolean;acceptUrl?:boolean;manualOnly?:boolean;primaryHeading?:boolean;children?:React.ReactNode}) {
  const en=lang==="en";
  const Heading = primaryHeading ? "h1" : "h2";
  const [ownResult,setOwnResult]=useState(false);
  const [query,setQuery]=useState(""); const [result,setResult]=useState<IpResult|null>(null);
- const [busy,setBusy]=useState(!searchFirst); const [error,setError]=useState("");
+ const [busy,setBusy]=useState(!searchFirst && !manualOnly); const [error,setError]=useState("");
  const [invalidTarget, setInvalidTarget] = useState(false);
  const queryInput = useRef<HTMLInputElement>(null);
  const initialElement = useRef<HTMLElement>(null);
@@ -92,12 +92,13 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
  useEffect(()=>{
   const renderedAddress = initialElement.current?.textContent || "";
   if (calculateIpFormats(renderedAddress)) setConnectionAddress(renderedAddress);
+  if (manualOnly) return () => request.current?.abort();
   const initial = new URLSearchParams(window.location.search).get("ip") || "";
   setQuery(initial);
   if (initial && searchDisclosure.current) searchDisclosure.current.open = true;
   if (initial || !searchFirst) void lookup(initial, "auto");
   return () => request.current?.abort();
- }, [searchFirst]);
+ }, [searchFirst, manualOnly]);
  const unknown=en?"Unavailable":"Bilinmiyor";
  const cells=result?[[en?"Approximate location":"Yaklaşık konum",[result.city,result.region,result.country].filter(Boolean).join(", ")],[en?"Internet service provider":"İnternet servis sağlayıcısı",result.isp],["ASN",result.asn],[en?"Organisation":"Kuruluş",result.org],[en?"Time zone":"Saat dilimi",result.timezone],[en?"Data source":"Veri kaynağı",result.source]]:[];
  const addressSummary = result && <AddressLine key={result.ip} address={result.ip} lang={lang}

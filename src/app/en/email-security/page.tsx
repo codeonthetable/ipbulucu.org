@@ -1,4 +1,5 @@
 "use client";
+import { mailDomain } from "@/lib/mail-domain";
 import { toolFetch } from "@/lib/usage";
 
 import { useState } from "react";
@@ -27,14 +28,20 @@ export default function EnglishEmailSecurityPage() {
   const nullMx = result?.mx?.records?.length === 1 && result.mx.records[0].priority === 0 && result.mx.records[0].exchange === ".";
 
   const handleCheck = async (targetDomain: string) => {
-    if (!targetDomain.trim()) return;
+    const host = mailDomain(targetDomain);
+    if (!host) {
+      setResult(null);
+      setError("Enter a valid domain or one email address.");
+      return;
+    }
+    setDomain(host);
 
     setLoading(true);
     setError(null);
     setResult(null);
 
     try {
-      const res = await toolFetch(`/api/email-security?domain=${encodeURIComponent(targetDomain.trim())}`, undefined, "user");
+      const res = await toolFetch(`/api/email-security?domain=${encodeURIComponent(host)}`, undefined, "user");
       const data = await res.json();
       if (!res.ok || data.success === false || data.error) throw new Error(data.error || "Failed to audit email security.");
       setResult(data);
@@ -62,6 +69,8 @@ export default function EnglishEmailSecurityPage() {
       </div>
 
       <div className="max-w-2xl mx-auto">
+        <label className="block font-semibold" htmlFor="mail-domain">Domain or email address</label>
+        <p className="mt-1 mb-3 text-sm text-gray-600 dark:text-gray-300" id="mail-hint">If you enter an email address, only the domain after @ is sent to the server. Results describe the domain’s DNS records.</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -71,15 +80,19 @@ export default function EnglishEmailSecurityPage() {
         >
           <input
             type="text"
-            aria-label="Domain name"
+            id="mail-domain"
+            aria-describedby="mail-hint"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             value={domain}
-            onChange={(e) => setDomain(e.target.value)}
+            onChange={(e) => { setDomain(e.target.value); setError(null); }}
             placeholder="e.g. google.com or yourcompany.com"
             className="w-full min-w-0 px-4 py-3.5 text-sm sm:text-base rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-white shadow-lg shadow-gray-100/50 dark:shadow-none transition-all"
           />
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !domain.trim()}
             className="shrink-0 px-5 py-2 text-xs sm:text-sm font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 disabled:opacity-50 transition-all"
           >
             {loading ? "Testing..." : "Check Records"}
@@ -88,7 +101,7 @@ export default function EnglishEmailSecurityPage() {
       </div>
 
       {error && (
-        <div className="max-w-2xl mx-auto p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm font-medium">
+        <div role="alert" className="max-w-2xl mx-auto p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm font-medium">
           {error}
         </div>
       )}
