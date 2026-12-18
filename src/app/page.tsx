@@ -3,8 +3,8 @@ import HomePageClient from "./HomePageClient";
 import { HOME_FAQS } from "@/lib/seo-data";
 
 export const metadata: Metadata = {
-  title: "IP Adresim Nedir? Genel IP Adresimi Öğren | IP Bulucu",
-  description: "İnternete hangi IP adresiyle bağlandığınızı görün ve tek dokunuşla kopyalayın. Bağlantınızın sağlayıcısını ve varsa yaklaşık konumunu öğrenin.",
+  title: "IP Adresim Nedir? IP Adresimi Öğren ve Kopyala | IP Bulucu",
+  description: "Genel IP adresinizi görün ve kopyalayın. Bağlantınızın IPv4 mü IPv6 mı olduğunu öğrenin. Wi-Fi, mobil veri veya VPN değişince IP’nizi yeniden kontrol edin.",
   alternates: {
     canonical: "https://ipbulucu.org/",
     languages: { tr: "https://ipbulucu.org/", en: "https://ipbulucu.org/en/" },
