@@ -12,11 +12,12 @@ const modules={
 function load(path){const exports={};new Function('exports','require',transpile(path))(exports,k=>modules[k]||{});return exports}
 modules['@/lib/ip-formats']=modules['./ip-formats']=load('lib/ip-formats.ts');
 modules['@/lib/lookup-target']=load('lib/lookup-target.ts');
+modules['@/lib/address-kind']=load('lib/address-kind.ts');
 const Lookup=load('components/PublicIpLookup.tsx').default;
 function target(name, href){
  idx=0;
  function walk(node){if(node?.type===name && (!href || node.props.href===href))return node.props;for(const child of [node?.props?.children].flat())if(child?.props){let x=walk(child);if(x)return x}}
- return walk(Lookup({manualOnly,searchFirst:!home,acceptUrl:true,primaryHeading:home}));
+ return walk(Lookup({manualOnly,searchFirst:!home,acceptUrl:true,primaryHeading:home,domainLookup:!manualOnly && !home}));
 }
 function submit(value){target('input').onChange({target:{value}});target('form').onSubmit({preventDefault(){}})}
 submit('https://example.org/path?key=discard#fragment');
@@ -61,3 +62,12 @@ submit('https://example.org/private-path?code=discard#fragment');
 assert.deepEqual(requests[5],['/api/ip?format=json&ip=example.org','user']);
 assert.equal(requests.length,6);
 console.log('PASS no automatic guide lookup and no URL path or query in user lookup');
+
+manualOnly=false;
+states.length=0;
+for(const value of ['192.168.1.34','http://10.0.0.1/secret', '::1','fc00::1','100.64.0.1','127.0.0.1']){
+  submit(value);
+  assert.equal(requests.length,6);
+  assert.deepEqual(events.at(-1),['lookup_guidance',{language:'tr',entry_point:'lookup'}]);
+}
+console.log('PASS 6 local/special addresses handled before API, fixed labels only');
