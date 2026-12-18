@@ -12,7 +12,7 @@ export const PUBLISHED_CONTENT_DATES: Readonly<Record<string, string>> = {
   "/karsi-tarafin-ip-adresini-bulma/": "2026-12-17",
   "/whois/": "2026-11-30",
   "/ip-ile-konum-bulma-nasil-yapilir/": "2026-11-25",
-  "/ip-tespit-etme/": "2026-12-04",
+  "/ip-tespit-etme/": "2026-12-18",
   "/ip-sorgulama/": "2026-12-14",
   "/ip-den-adres-bulma/": "2026-12-15",
   "/isp/turk-telekom/": "2026-12-01",
