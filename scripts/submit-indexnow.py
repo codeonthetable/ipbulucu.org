@@ -48,7 +48,7 @@ class PageMetadata(HTMLParser):
 
 
 def content_digest(url, body):
-    if url == HOST + "/":
+    if url in (HOST + "/", HOST + "/en/", HOST + "/ip-sorgulama/"):
         # home.php personalizes this one field. Hash the exported placeholder
         # so different network connections produce the same publication receipt.
         body = re.sub(

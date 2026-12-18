@@ -24,7 +24,8 @@ export function readAddresses(data: unknown): RecordSet | null {
   return result;
 }
 
-export default function DomainAddresses({host, current, busy, select}: {
+export default function DomainAddresses({host, current, busy, select, en = false}: {
+  en?: boolean;
   host: string; current?: string; busy: boolean; select: (ip:string) => void;
 }) {
   const [items, setItems] = useState<RecordSet | null>(null);
@@ -50,22 +51,22 @@ export default function DomainAddresses({host, current, busy, select}: {
     <p className="break-all font-semibold">{host}</p>
     {state !== "ready" && <button type="button" onClick={load} disabled={state === "loading" || busy}
       className="text-left font-semibold text-blue-700 underline underline-offset-4 dark:text-blue-300 disabled:opacity-60">
-      {state === "loading" ? "DNS kayıtları alınıyor…" : state === "error" ? "DNS kayıtlarını yeniden dene" : "IPv4 ve IPv6 kayıtlarını karşılaştır"}
+      {state === "loading" ? (en ? "Checking DNS…" : "DNS kayıtları alınıyor…") : state === "error" ? (en ? "Retry DNS check" : "DNS kayıtlarını yeniden dene") : (en ? "Compare IPv4 and IPv6 records" : "IPv4 ve IPv6 kayıtlarını karşılaştır")}
     </button>}
-    {state === "error" && <p role="alert">DNS yanıtı alınamadı. Bu, alan adının kaydı olmadığı anlamına gelmez.</p>}
+    {state === "error" && <p role="alert">{en ? "DNS check failed. The domain may still have records." : "DNS yanıtı alınamadı. Bu, alan adının kaydı olmadığı anlamına gelmez."}</p>}
     {state === "ready" && items && <>
-      <p className="text-sm">Google Public DNS yanıtı aşağıda. Sorgu sonucunu değiştirmek için bir adres seçin. Farklı ağlar farklı yanıtlar alabilir.</p>
+      <p className="text-sm">{en ? "Select an address from this Google Public DNS response to check its location and provider. Results can vary by network." : "Google Public DNS yanıtı aşağıda. Sorgu sonucunu değiştirmek için bir adres seçin. Farklı ağlar farklı yanıtlar alabilir."}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {(["A","AAAA"] as const).map(type => <div key={type} className="min-w-0 space-y-2">
           <h3 className="font-semibold">{type === "A" ? "IPv4 (A)" : "IPv6 (AAAA)"}</h3>
-          {items[type].length === 0 && <p>Bu yanıtta kayıt yok.</p>}
+          {items[type].length === 0 && <p>{en ? "No records in this response." : "Bu yanıtta kayıt yok."}</p>}
           {items[type].map(ip => {
             const selected = current && calculateIpFormats(current)?.hex === calculateIpFormats(ip)?.hex;
             const special = addressKind(ip) !== "other";
             return <button key={ip} type="button" disabled={!!selected || busy || special}
               onClick={() => select(ip)}
               className="block w-full break-all rounded-lg bg-blue-50 p-2 text-left font-mono text-blue-800 hover:underline disabled:bg-slate-100 disabled:text-slate-700 disabled:no-underline dark:bg-blue-950 dark:text-blue-200 dark:disabled:bg-slate-800 dark:disabled:text-white">
-              {ip}{selected ? " ✓" : special ? " · Özel aralık" : ""}
+              {ip}{selected ? " ✓" : special ? (en ? " · Special use" : " · Özel aralık") : ""}
             </button>;
           })}
         </div>)}

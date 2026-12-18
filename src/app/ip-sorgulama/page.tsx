@@ -1,3 +1,4 @@
+import ToolSchema from "@/components/ToolSchema";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ConnectionAddress from "@/components/ConnectionAddress";
@@ -11,6 +12,7 @@ const title = "IP Sorgulama – IP Adresi, Konum ve Site IP Bulma | IP Bulucu";
 const description = "IP adresini veya alan adını sorgulayın. Ağın sağlayıcısını ve yaklaşık konumunu haritada görün. Bir web sitesinin IPv4 ve IPv6 kayıtlarını karşılaştırın.";
 export const metadata: Metadata = {
   title, description,
+  twitter: { card: "summary", title, description },
   alternates: { canonical: url },
   openGraph: { title, description, url, locale: "tr_TR", type: "website" },
 };
@@ -23,12 +25,23 @@ const breadcrumb = generateBreadcrumbSchema([{ name: "Ana sayfa", url: "/" }, { 
 export default function IpLookupPage() {
   return <article className="mx-auto max-w-4xl space-y-5">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+    <ToolSchema path="/ip-sorgulama/" name={title} description={description} features={["IP ve alan adı sorgulama", "Yaklaşık konum haritası", "IPv4 ve IPv6 karşılaştırma"]}/>
     <header className="space-y-3">
       <h1 className="text-3xl font-bold tracking-tight md:text-5xl">IP adresi sorgulama</h1>
       <p>IP adresinin sağlayıcısını ve yaklaşık konumunu öğrenin veya bir web sitesinin IP adreslerini bulun.</p>
     </header>
     <PublicIpLookup searchFirst acceptUrl domainLookup title="IP veya web sitesi sorgula" placeholder="IPv4, IPv6, alan adı veya bağlantı" buttonLabel="Sorgula" />
     <ConnectionAddress />
+    <section className="space-y-3 leading-relaxed">
+      <h2 className="text-2xl font-bold">IP sorgulama nedir?</h2>
+      <p>IP sorgulama, bir internet adresinin hangi ağda kullanıldığını ve tahmini konumunu gösterir. Bir site adı girdiğinizde önce DNS üzerinden adres bulunur. Sağlayıcı ve konum bilgileri bu adrese göre alınır.</p>
+      <h3 className="text-xl font-semibold">Giriş uyarısında başka şehir görünüyor. Nasıl kontrol ederim?</h3>
+      <ol className="list-decimal space-y-2 pl-5">
+        <li>Önce <a href="#ip-match" className="underline">kayıttaki IP ile bağlantınızın adresini karşılaştırın</a>. IPv6 adreslerinde kısaltmalar farklı görünse de araç sayısal değeri karşılaştırır.</li>
+        <li>O saatte kullandığınız ağı düşünün. Mobil bağlantınız başka bir şehirden internete çıkabilir. Sağlayıcıyı öğrenmek isterseniz adresi üstteki sorgu alanına girin.</li>
+        <li>Girişin size ait olup olmadığını değerlendirirken hesabın etkinlik geçmişindeki cihaz ve saati de kontrol edin. IP eşleşmesi tek başına yeterli değildir.</li>
+      </ol>
+    </section>
     <section className="space-y-3 leading-relaxed">
       <h2 className="text-2xl font-bold">IP sorgulama sonucunda hangi bilgi neyi gösterir?</h2>
       <dl className="divide-y divide-slate-200 dark:divide-slate-800">

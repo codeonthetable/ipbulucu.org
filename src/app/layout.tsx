@@ -3,7 +3,6 @@ import "@/styles/globals.css";
 import "leaflet/dist/leaflet.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { generateWebApplicationSchema } from "@/lib/schemas";
 import { analyticsBootstrap } from "@/lib/analytics-bootstrap";
 
 export const viewport: Viewport = {
@@ -68,16 +67,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const webAppSchema = JSON.stringify(generateWebApplicationSchema());
 
   return (
     <html lang="tr" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: webAppSchema }}
-        />
         {/* Production-only analytics; keep campaign labels, omit lookup inputs. */}
         <script dangerouslySetInnerHTML={{__html: analyticsBootstrap}} />
       </head>
