@@ -1,41 +1,24 @@
+import ToolSchema from "@/components/ToolSchema";
 import { Metadata } from "next";
 import HomePageClient from "../HomePageClient";
 import { EN_HOME_FAQS } from "@/lib/i18n/translations";
 
+const title = "What Is My IP Address? IP Lookup and Location | IP Bulucu";
+const description = "See your public IP, ISP and approximate location. Look up an IP or website, compare IPv4 and IPv6 records and check a sign-in address locally.";
+const url = "https://ipbulucu.org/en/";
 export const metadata: Metadata = {
-  title: "What Is My IP? - Instant IP Lookup & Network Diagnostics | IPBulucu",
-  description:
-    "Check your public IP address, geolocation, ISP, ASN, DNS propagation, Whois, SSL certificate, and open ports with clear results and source information.",
-  keywords: [
-    "what is my ip",
-    "ip lookup",
-    "my ip address",
-    "ip location",
-    "whois lookup",
-    "dns lookup",
-    "port scanner",
-    "check ip",
-    "ip tracker",
-    "ip geolocation",
-  ],
+  title, description,
+  openGraph: { title, description, url, siteName: "IPBulucu.org", type: "website", locale: "en_US" },
+  twitter: { card: "summary", title, description },
   alternates: {
-    canonical: "https://ipbulucu.org/en/",
-    languages: {
-      tr: "https://ipbulucu.org/",
-      en: "https://ipbulucu.org/en/",
-    },
-  },
-  openGraph: {
-    title: "What Is My IP Address? - Live Geolocation & Network Intelligence",
-    description:
-      "Find your public IPv4/IPv6 address, approximate geolocation, ISP carrier, ASN, and test network security headers in real time.",
-    url: "https://ipbulucu.org/en",
-    siteName: "IPBulucu.org",
-    locale: "en_US",
-    type: "website",
+    canonical: url,
+    languages: { tr: "https://ipbulucu.org/", en: "https://ipbulucu.org/en/" },
   },
 };
 
 export default async function EnglishHomePage() {
-  return <HomePageClient faqs={EN_HOME_FAQS} lang="en" />;
+  return <>
+    <ToolSchema path="/en/" name={title} description={description} features={["Public IP address", "IP location lookup", "Local IP comparison"]}/>
+    <HomePageClient faqs={EN_HOME_FAQS} lang="en" />
+  </>;
 }

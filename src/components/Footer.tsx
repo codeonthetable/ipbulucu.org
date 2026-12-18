@@ -109,7 +109,7 @@ export default function Footer() {
                   href="https://gecici.email/"
                   target="_blank"
                   rel="noopener"
-                  title="Spam korumalı reklamsız geçici posta ve onay kodu servisi"
+                  title={isEn ? "Temporary email inbox" : "Geçici posta kutusu"}
                   className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium text-emerald-600 dark:text-emerald-400"
                 >
                   {isEn ? "Temporary Disposable Email (gecici.email)" : "Geçici E-posta İstasyonu (gecici.email)"}
@@ -135,6 +135,13 @@ export default function Footer() {
                   {isEn ? "All 12+ Tools Hub" : "Tüm 12+ Ağ Aracı"}
                 </Link>
               </li>
+              {isEn ? <>
+                <li><a className="hover:underline" href="/en/#ip-match">Compare a sign-in IP</a></li>
+                <li><a className="hover:underline" href="/en/#private-ip">Public and private addresses</a></li>
+                <li><a className="hover:underline" href="/en/ip-tracker/">Monitor IP changes</a></li>
+                <li><a className="hover:underline" href="/en/chrome-extension/">IP checker for Chrome</a></li>
+                <li><a className="hover:underline" href="/ip-sorgulama/" hrefLang="tr">IP lookup in Turkish</a></li>
+              </> : <>
               <li>
                 <Link href="/ip-sorgulama" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
                   IP Sorgulama (Canlı)
@@ -175,6 +182,7 @@ export default function Footer() {
                   Ping Düşürme Rehberi
                 </Link>
               </li>
+              </>}
             </ul>
           </div>
         </div>

@@ -82,4 +82,17 @@ await test('external requests are untouched; network errors retain fixed QA labe
 await test('nonproduction host does not load Google or collect analytics',async()=>{
  const e=environment('http://localhost:8784/?utm_medium=internal');assert.equal(e.scripts.length,0);e.env.exports.usageEvent('test',{});assert.equal(e.events().length,0);
 });
+await test('monitor refresh keeps attribution but does not multiply GA request/result pairs',async()=>{
+ const e=environment('https://ipbulucu.org/en/ip-tracker/');
+ const url='/api/ip?format=text';
+ await e.env.exports.toolFetch(url,{},'auto');
+ const initial=e.events().length;
+ assert.equal(result(e).interaction,'auto');
+ await e.env.exports.toolFetch(url,{},'auto','monitor_poll');
+ assert.equal(e.env.requests.length,2);
+ assert.equal(e.env.requests[1].init.headers.get('X-IPBulucu-Action'),'auto');
+ assert.equal(e.events().length,initial);
+ await e.env.exports.toolFetch(url,{},'user','monitor_poll');
+ assert.equal(e.events().length,initial+2);
+});
 console.log(JSON.stringify({tests,result:'passed',network:'none; deterministic browser and transport fixtures'}));

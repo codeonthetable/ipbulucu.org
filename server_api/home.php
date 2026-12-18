@@ -1,14 +1,16 @@
 <?php
-// The public entry point is the homepage. The static export stays shareable.
+// Only these three public pages may embed the connection address. The static export stays shareable.
 header('Cache-Control: private, no-store, max-age=0');
 header('X-LiteSpeed-Cache-Control: no-cache');
 header('CDN-Cache-Control: no-store');
-if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== '/') {
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+$templates = ['/' => '/index.html', '/en/' => '/en/index.html', '/ip-sorgulama/' => '/ip-sorgulama/index.html'];
+if (!is_string($path) || !isset($templates[$path])) {
     http_response_code(404);
     exit;
 }
 
-$html = file_get_contents(dirname(__DIR__) . '/index.html');
+$html = file_get_contents(dirname(__DIR__) . $templates[$path]);
 if ($html === false) {
     http_response_code(503);
     exit;

@@ -9,6 +9,9 @@
 // at 2026-11-13T21:51:44Z; API documentation retains its previous date.
 export const PUBLISHED_CONTENT_DATES: Readonly<Record<string, string>> = {
   "/": "2026-12-18",
+  "/en/": "2026-12-18",
+  "/en/ip-tracker/": "2026-12-18",
+  "/ip-takip/": "2026-12-18",
   "/karsi-tarafin-ip-adresini-bulma/": "2026-12-17",
   "/whois/": "2026-11-30",
   "/ip-ile-konum-bulma-nasil-yapilir/": "2026-11-25",

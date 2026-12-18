@@ -71,3 +71,14 @@ for(const value of ['192.168.1.34','http://10.0.0.1/secret', '::1','fc00::1','10
   assert.deepEqual(events.at(-1),['lookup_guidance',{language:'tr',entry_point:'lookup'}]);
 }
 console.log('PASS 6 local/special addresses handled before API, fixed labels only');
+
+const {matchAddress}=load('components/AddressMatch.tsx');
+assert.equal(matchAddress('2001:db8::1','2001:0DB8:0:0:0:0:0:1'),'same');
+assert.equal(matchAddress('192.0.2.2',' 192.0.2.2 '),'same');
+assert.equal(matchAddress('192.0.2.2','192.0.2.3'),'different');
+assert.equal(matchAddress('192.0.2.2','::1'),'family');
+assert.equal(matchAddress('192.0.2.2','192.0.2.2:1234'),'invalid');
+assert.equal(matchAddress('','192.0.2.2'),'missing');
+assert.equal(requests.length,6);
+assert.equal(events.some(e=>JSON.stringify(e).includes('192.0.2.')),false);
+console.log('PASS local comparison, no lookup or event, IPv6 equivalence and family mismatch');

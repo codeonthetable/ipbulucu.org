@@ -16,10 +16,10 @@ RewriteCond %{REQUEST_URI} !^/api/
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^((?:[a-z0-9-]+/)*)index\.html$ https://ipbulucu.org/$1 [R=301,L]
 
-# Personalize only HTML navigations to the root. The exported assets remain static.
+# Personalize only HTML navigations to the public address pages. The exported assets remain static.
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
 RewriteCond %{DOCUMENT_ROOT}/api/home.php -f
-RewriteRule ^$ api/home.php [END]
+RewriteRule ^(?:(?:ip-sorgulama|en)/)?$ api/home.php [END]
 
 # Document the bare API URL without forwarding query values to the guide.
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$

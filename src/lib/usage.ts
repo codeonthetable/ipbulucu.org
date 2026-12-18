@@ -8,7 +8,7 @@ export function usageEvent(name: string, fields: Record<string, string | number>
   if (typeof window === "undefined" || !["ipbulucu.org", "www.ipbulucu.org"].includes(window.location.hostname)) return;
   (window as unknown as {gtag?: (...args: unknown[]) => void}).gtag?.("event", name, {...fields, usage_context: usageContext()});
 }
-export async function toolFetch(input: RequestInfo | URL, init?: RequestInit, interaction: "auto" | "user" | "unspecified" = "unspecified") {
+export async function toolFetch(input: RequestInfo | URL, init?: RequestInit, interaction: "auto" | "user" | "unspecified" = "unspecified", mode: "default" | "monitor_poll" = "default") {
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.origin);
   if (url.origin !== window.location.origin || !url.pathname.startsWith("/api/")) return fetch(input, init);
   const tool = url.pathname.split("/")[2]?.replace(/\.php$/, "") || "unknown";
@@ -16,6 +16,10 @@ export async function toolFetch(input: RequestInfo | URL, init?: RequestInit, in
   const fields = {tool_name:tool,interaction,language:window.location.pathname.startsWith("/en")?"en":"tr"};
   const headers = new Headers(init?.headers); headers.set("X-IPBulucu-Client","web"); headers.set("X-IPBulucu-Action",interaction);
   headers.set("X-IPBulucu-Context", usageContext());
+  // Background refreshes still count in the private API totals. Only the
+  // first check of a monitoring run emits the GA request/result pair.
+  if (mode === "monitor_poll" && interaction === "auto" && tool === "ip" &&
+      url.searchParams.get("format") === "text") return fetch(input, {...init, headers});
   const start = performance.now(); usageEvent("tool_request",fields);
   try {
     const response = await fetch(input,{...init,headers});
