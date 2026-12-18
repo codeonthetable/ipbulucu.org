@@ -1,27 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Smartphone,
-  Router,
-  Laptop,
-  CheckCircle2,
-  ShieldCheck,
-  Search,
-  Wifi,
-  Globe,
-  HelpCircle,
-  Activity,
-  ArrowRight,
-} from "lucide-react";
+import { Smartphone, Router } from "lucide-react";
+import AddressKind from "@/components/AddressKind";
 import DeviceGuideLookup from "@/components/DeviceGuideLookup";
 import FaqAccordion from "@/components/FaqAccordion";
 import AdPlaceholder from "@/components/AdPlaceholder";
 import { generateBreadcrumbSchema } from "@/lib/schemas";
 
 export const metadata: Metadata = {
-  title: "Telefonda ve Bilgisayarda IP Adresi Nasıl Bulunur? | IP Bulucu",
+  title: "Bilgisayarda ve Telefonda IP Adresi Nasıl Bulunur? | IP Bulucu",
   description:
-    "iPhone, Android, Windows ve Mac’te yerel IP adresinizi bulun. Modem için ağ geçidini, internette görünen genel IP için hangi sonuca bakacağınızı öğrenin.",
+    "Windows’ta ipconfig ile bilgisayarınızın IP adresini bulun. Mac, iPhone ve Android adımlarını izleyin. Bulduğunuz IP’nin yerel olup olmadığını kontrol edin.",
   keywords: [
     "ip tespit etme",
     "ip bulma",
@@ -34,13 +23,13 @@ export const metadata: Metadata = {
     "yerel ip genel ip farkı",
   ],
   alternates: {
-    canonical: "https://ipbulucu.org/ip-tespit-etme",
+    canonical: "https://ipbulucu.org/ip-tespit-etme/",
   },
   openGraph: {
-    title: "Telefonda ve Bilgisayarda IP Adresi Nasıl Bulunur?",
+    title: "Bilgisayarda ve Telefonda IP Adresi Nasıl Bulunur?",
     description:
-      "IP adresinizi tek tıkla tespit edin. Telefondan ve modemden IP öğrenme adımları ve canlı tespit paneli.",
-    url: "https://ipbulucu.org/ip-tespit-etme",
+      "Bilgisayarda ve telefonda yerel IP adresini bulun. Cihazın adresini modemden ayırın ve adres türünü tarayıcıda kontrol edin.",
+    url: "https://ipbulucu.org/ip-tespit-etme/",
     siteName: "IPBulucu.org",
     locale: "tr_TR",
     type: "article",
@@ -77,7 +66,7 @@ const FAQS = [
 
 const BREADCRUMBS = [
   { name: "Anasayfa", url: "/" },
-  { name: "IP Tespit Etme & Bulma", url: "/ip-tespit-etme" },
+  { name: "IP Tespit Etme & Bulma", url: "/ip-tespit-etme/" },
 ];
 
 export default function IpDetectionGuidePage() {
@@ -101,49 +90,65 @@ export default function IpDetectionGuidePage() {
 
       {/* Header */}
       <div className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
-          <Activity className="w-3.5 h-3.5" />
-          <span>Hızlı Ağ Teşhisi & IP Rehberi</span>
-        </div>
         <h1 className="text-3xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">
-          Telefonda ve bilgisayarda IP adresi nasıl bulunur?
+          Bilgisayarda ve telefonda IP adresi nasıl bulunur?
         </h1>
         <p className="text-base md:text-lg text-gray-600 dark:text-slate-300 leading-relaxed">
-          Bir cihazı ev ağında bulmak için o cihazın ağ ayarlarındaki IP adresini okuyun.
-          Modem ayarlarını açmak için aynı ekrandaki ağ geçidine bakın.
-          İnternette hangi adresinizin göründüğünü öğrenmek için <a href="/" className="text-blue-600 underline">genel IP adresinizi gösterin</a>.
-          Elinizde bir IP varsa <Link href="/ip-sorgulama/" className="text-blue-600 underline">IP adresi sorgulama aracında</Link> hangi ağa ait olduğunu ve yaklaşık konumunu görebilirsiniz.
+          Windows’ta Komut İstemi’ni açıp <code>ipconfig</code> yazın. Bağlı olduğunuz Wi-Fi veya Ethernet bölümünde
+          <strong> IPv4 Adresi</strong> bilgisayarınızı, <strong>Varsayılan Ağ Geçidi</strong> ise yönlendiricinizi gösterir.
+          Bir siteye hangi adresle bağlandığınızı görmek için <a href="/" className="text-blue-700 dark:text-blue-300 underline">genel IP adresinizi öğrenin</a>.
         </p>
+        <nav aria-label="Cihaza göre adımlar" className="flex flex-wrap gap-2">
+          {[["windows","Windows"],["mac","Mac"],["iphone","iPhone"],["android","Android"],["modem","Modem"],["adres-turu","IP türünü kontrol et"]].map(([id,text]) =>
+            <a key={id} href={"#"+id} className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold text-blue-800 dark:text-blue-200 hover:underline">{text}</a>
+          )}
+        </nav>
       </div>
-
-      {/* Step by Step Device Guides */}
-      <div className="space-y-6">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-          Cihazınıza Göre IP Adresi Nasıl Bulunur?
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <section id="windows" className="scroll-mt-24 space-y-4">
+        <h2 className="text-2xl font-bold">Windows’ta bilgisayarın IP adresini bulma</h2>
+        <ol className="list-decimal pl-5 space-y-2">
+          <li><kbd>Windows</kbd> + <kbd>R</kbd> tuşlarına basın, <code>cmd</code> yazın ve Enter’a basın.</li>
+          <li><code>ipconfig</code> yazıp Enter’a basın. Birden fazla bağlantı varsa kullandığınız Wi-Fi veya Ethernet başlığını bulun. Bağlantısı kesilmiş satırları atlayın.</li>
+          <li>Aşağıdaki örnekte bilgisayarın yerel adresi <strong>34</strong> ile biter. Yönlendiricinin adresi <strong>1</strong> ile biter. Sizin ağınızda iki değer de farklı olabilir.</li>
+        </ol>
+        <figure className="rounded-2xl bg-slate-950 text-slate-100 p-5 space-y-3">
+          <figcaption className="text-sm text-slate-300">Örnek Wi-Fi bağlantısı · Temsili değerler</figcaption>
+          <dl className="space-y-2">
+            <div className="flex flex-wrap justify-between gap-2 font-bold text-emerald-300"><dt>IPv4 Adresi · Bilgisayar</dt><dd className="font-mono">192.168.1.34</dd></div>
+            <div className="flex flex-wrap justify-between gap-2"><dt>Alt Ağ Maskesi</dt><dd className="font-mono">255.255.255.0</dd></div>
+            <div className="flex flex-wrap justify-between gap-2"><dt>Varsayılan Ağ Geçidi · Yönlendirici</dt><dd className="font-mono">192.168.1.1</dd></div>
+          </dl>
+        </figure>
+        <p>Komut kullanmadan da bulabilirsiniz. Ayarlar → Ağ ve internet bölümünde etkin Wi-Fi ağının özelliklerini veya Ethernet bağlantısını açın. IPv4 adresi satırına bakın.</p>
+      </section>
+      <section id="mac" className="scroll-mt-24 space-y-3">
+        <h2 className="text-2xl font-bold">Mac’te IP adresi nerede yazar?</h2>
+        <p>Sistem Ayarları → Ağ bölümünde etkin bağlantıyı seçin. Ayrıntılar → TCP/IP altında IPv4 adresini okuyun. Yöneltici satırı ağ geçidini gösterir. Wi-Fi ve kablo aynı anda bağlıysa her birinin adresi farklı olabilir.</p>
+      </section>
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold">Telefonda Wi-Fi IP adresini bulma</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* iPhone / iOS */}
-          <div className="rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 space-y-4">
+          <div id="iphone" className="scroll-mt-24 rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 space-y-4">
             <div className="flex items-center gap-2.5 text-blue-500">
               <Smartphone className="w-6 h-6" />
               <h3 className="font-bold text-gray-900 dark:text-white text-base">iPhone (iOS)</h3>
             </div>
-            <ol className="space-y-2 text-xs md:text-sm text-gray-600 dark:text-slate-300 list-decimal list-inside">
+            <ol className="space-y-2 text-sm md:text-base text-gray-600 dark:text-slate-300 list-decimal list-inside">
               <li><b>Ayarlar</b> uygulamasını açın.</li>
               <li><b>Wi-Fi</b> seçeneğine dokunun.</li>
               <li>Bağlı olduğunuz ağın yanındaki <b>(i)</b> mavi bilgi simgesine dokunun.</li>
-              <li>Aşağı kaydırın: <b>IPV4 Adresi</b> satırında yerel IP&#39;niz yazar (Örn: 192.168.1.34).</li>
+              <li><b>IPv4 Adresi</b> bölümünde “IP Adresi” satırını okuyun. “Yöneltici” ağ geçidini gösterir.</li>
             </ol>
           </div>
 
           {/* Android */}
-          <div className="rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 space-y-4">
+          <div id="android" className="scroll-mt-24 rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 space-y-4">
             <div className="flex items-center gap-2.5 text-emerald-500">
               <Smartphone className="w-6 h-6" />
               <h3 className="font-bold text-gray-900 dark:text-white text-base">Android Telefon</h3>
             </div>
-            <ol className="space-y-2 text-xs md:text-sm text-gray-600 dark:text-slate-300 list-decimal list-inside">
+            <ol className="space-y-2 text-sm md:text-base text-gray-600 dark:text-slate-300 list-decimal list-inside">
               <li><b>Ayarlar</b> menüsüne girin.</li>
               <li><b>Ağ ve İnternet</b> veya <b>Bağlantılar</b> seçin.</li>
               <li><b>Wi-Fi</b> simgesine dokunup bağlı ağa tıklayın.</li>
@@ -151,27 +156,19 @@ export default function IpDetectionGuidePage() {
             </ol>
           </div>
 
-          {/* Windows / Mac */}
-          <div className="rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 space-y-4">
-            <div className="flex items-center gap-2.5 text-indigo-400">
-              <Laptop className="w-6 h-6" />
-              <h3 className="font-bold text-gray-900 dark:text-white text-base">Bilgisayar (PC/Mac)</h3>
-            </div>
-            <ul className="space-y-2 text-xs md:text-sm text-gray-600 dark:text-slate-300 list-disc list-inside">
-              <li><b>Windows:</b> Komut İstemi’nde <code>ipconfig</code> çalıştırın. Bağlı olduğunuz Wi-Fi veya Ethernet bağdaştırıcısındaki <b>IPv4 Adresi</b> satırını okuyun.</li>
-              <li><b>Mac:</b> Sistem Ayarları → Ağ → bağlı olduğunuz bağlantı → Ayrıntılar → TCP/IP yolunu açın. IPv4 Adresi alanını okuyun.</li>
-            </ul>
-          </div>
         </div>
-      </div>
+        <p>Mobil veri kullanıyorsanız Wi-Fi ayarlarında gördüğünüz kayıt o anki hücresel bağlantınızı göstermez. Wi-Fi’yi kapatıp <a className="underline" href="/">internette görünen IP adresinize</a> bakın.</p>
+      </section>
+      <AddressKind />
+      <p>Bir genel IP adresinin sağlayıcısını veya yaklaşık konumunu arıyorsanız <a className="underline" href="/ip-sorgulama/">IP adresi sorgulama aracını açın</a>.</p>
 
       {/* Router / Modem Section */}
-      <div className="rounded-3xl border border-slate-800 bg-slate-900/60 p-6 md:p-8 space-y-4">
+      <div id="modem" className="scroll-mt-24 rounded-3xl border border-slate-800 bg-slate-900 p-6 md:p-8 space-y-4">
         <div className="flex items-center gap-3">
           <Router className="w-6 h-6 text-cyan-400 shrink-0" />
           <h2 className="text-xl font-bold text-white">Modemin yerel adresi ve WAN adresi nerede yazar?</h2>
         </div>
-        <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
+        <p className="text-sm md:text-base text-slate-300 leading-relaxed">
           Ev Wi-Fi ağınıza bağlanın. Windows’ta <code>ipconfig</code> çıktısında <b>Varsayılan Ağ Geçidi</b>,
           iPhone veya Mac’te ağ ayrıntılarında <b>Yöneltici</b> alanını okuyun. Kendi ev ağınızdaki yönlendiricinin yerel yönetim arayüzü varsa bu adresi tarayıcınızda açabilirsiniz.
         </p>
@@ -197,25 +194,25 @@ export default function IpDetectionGuidePage() {
         <h2 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">İlgili rehberler</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           <Link
-            href="/ip-den-adres-bulma"
+            href="/ip-den-adres-bulma/"
             className="p-3 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 hover:border-emerald-500 transition-colors text-emerald-600 dark:text-emerald-400 font-medium"
           >
             → IP&#39;den Adres ve Konum Bulma Rehberi
           </Link>
           <Link
-            href="/karsi-tarafin-ip-adresini-bulma"
+            href="/karsi-tarafin-ip-adresini-bulma/"
             className="p-3 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 hover:border-emerald-500 transition-colors text-emerald-600 dark:text-emerald-400 font-medium"
           >
             → Karşı Tarafın IP&#39;sini Bulma (Instagram & Discord)
           </Link>
           <Link
-            href="/statik-ip-dinamik-ip-farklari"
+            href="/statik-ip-dinamik-ip-farklari/"
             className="p-3 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 hover:border-emerald-500 transition-colors text-emerald-600 dark:text-emerald-400 font-medium"
           >
             → Statik IP ve Dinamik IP Farkları
           </Link>
           <Link
-            href="/cgnat-nedir-nasil-anlasilir"
+            href="/cgnat-nedir-nasil-anlasilir/"
             className="p-3 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 hover:border-emerald-500 transition-colors text-emerald-600 dark:text-emerald-400 font-medium"
           >
             → CGNAT Testi: IP&#39;niz Ortak Havuzda mı?
