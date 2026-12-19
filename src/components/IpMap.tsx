@@ -50,8 +50,31 @@ export default function IpMap({ lat, lng, city, country, source, mode = "ip", la
         tiles.addTo(map);
       } catch { if (!disposed) setState("error"); }
     }
-    void init();
-    return () => { disposed = true; clearTimeout(timeout); mapRef.current?.remove(); mapRef.current = null; };
+    // Keep the result and map dimensions available; fetch Leaflet and the
+    // third-party tiles only when this map approaches the viewport.
+    let observer: IntersectionObserver | undefined;
+    let started = false;
+    const start = () => {
+      if (started || disposed) return;
+      started = true;
+      observer?.disconnect();
+      void init();
+    };
+    if (typeof IntersectionObserver === "undefined" || retry > 0) {
+      start();
+    } else {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) start();
+      }, { rootMargin: "120px 0px" });
+      observer.observe(container.current);
+    }
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      clearTimeout(timeout);
+      mapRef.current?.remove();
+      mapRef.current = null;
+    };
   }, [lat, lng, valid, location, en, retry, mode]);
 
   return <section className="rounded-3xl overflow-hidden bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm">
