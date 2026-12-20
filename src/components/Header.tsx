@@ -59,6 +59,7 @@ export default function Header() {
     }
   };
 
+  // Keep menu links crawlable without fetching every tool on first paint.
   const navLinks = isEn
     ? [
         { name: "IP Lookup", href: "/en", icon: Globe2 },
@@ -91,7 +92,7 @@ export default function Header() {
     }} className="sticky top-0 z-50 w-full border-b border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-950/90 backdrop-blur-md transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand Logo */}
-        <Link href={homeHref} className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+        <Link prefetch={false} href={homeHref} className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
             <Globe2 className="w-5 h-5" />
           </div>
@@ -111,7 +112,7 @@ export default function Header() {
             const Icon = item.icon;
             const isActive = pathname === item.href;
             return (
-              <Link
+              <Link prefetch={false}
                 key={item.href}
                 href={item.href}
                 className={`flex items-center gap-1.5 px-2 py-2 rounded-xl transition-colors ${
@@ -154,7 +155,7 @@ export default function Header() {
           </a>
 
           {/* Language Switcher Button */}
-          <Link
+          <Link prefetch={false}
             href={switchTarget.path}
             title={isEn ? "Türkçe'ye geç" : "Switch to English"}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-sm"
@@ -192,7 +193,7 @@ export default function Header() {
             const Icon = item.icon;
             const isActive = pathname === item.href;
             return (
-              <Link
+              <Link prefetch={false}
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}

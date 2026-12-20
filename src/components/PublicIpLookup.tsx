@@ -225,7 +225,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   {(!primaryHeading || !ownResult || !result) && details}
   {records}
  {primaryHeading && <AddressMatch address={connectionAddress} en={en}/>}
-  <p className="text-sm text-slate-600 dark:text-slate-300">{en?"An IP lookup cannot establish a person's identity, street address, connection speed, VPN safety or CGNAT status.":"Konum, IP kaydından tahmin edilir. Bu sonuç bir kişinin adını veya açık adresini göstermez."}</p><Link href={en?"/en/tools/":"/araclar/"} className="inline-block text-blue-600 font-semibold">{en?"DNS, Whois, SSL and network tools →":"DNS, Whois, SSL ve ağ araçları →"}</Link>
+  <p className="text-sm text-slate-600 dark:text-slate-300">{en?"An IP lookup cannot establish a person's identity, street address, connection speed, VPN safety or CGNAT status.":"Konum, IP kaydından tahmin edilir. Bu sonuç bir kişinin adını veya açık adresini göstermez."}</p><Link prefetch={false} href={en?"/en/tools/":"/araclar/"} className="inline-block text-blue-600 font-semibold">{en?"DNS, Whois, SSL and network tools →":"DNS, Whois, SSL ve ağ araçları →"}</Link>
  </section>
  {(searchFirst || showDetails) && result && <div id="ip-harita" className="scroll-mt-24">
   <IpMap key={result.ip} lat={result.geoStatus==="available"?result.latitude:null}

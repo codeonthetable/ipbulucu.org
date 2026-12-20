@@ -17,7 +17,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
-            <Link href={isEn ? "/en" : "/"} className="flex items-center gap-2.5">
+            <Link prefetch={false} href={isEn ? "/en" : "/"} className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white">
                 <Globe2 className="w-4 h-4" />
               </div>
@@ -41,32 +41,32 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href={isEn ? "/en" : "/"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en" : "/"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "What is My IP?" : "IP Adresim Nedir?"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/dns-propagation" : "/dns-yayilma-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/dns-propagation" : "/dns-yayilma-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "DNS Resolver Comparison" : "DNS Çözümleyici Karşılaştırma"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/whois" : "/whois"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/whois" : "/whois"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "Whois & RDAP Lookup" : "Whois & RDAP Sorgulama"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/dns-lookup" : "/dns-sorgulama"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/dns-lookup" : "/dns-sorgulama"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "DNS Records Lookup" : "DNS Kayıtları Çözümleme"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/port-scanner" : "/port-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/port-scanner" : "/port-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "Open Port Check" : "Açık Port Kontrolü"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/blacklist-check" : "/karaliste-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/blacklist-check" : "/karaliste-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "DNSBL Blacklist & Spam" : "DNSBL Kara Liste / Spam Testi"}
                 </Link>
               </li>
@@ -80,27 +80,27 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href={isEn ? "/en/ssl-checker" : "/ssl-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/ssl-checker" : "/ssl-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "SSL Certificate Checker" : "SSL Sertifika Kontrolü"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/http-headers" : "/header-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/http-headers" : "/header-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "HTTP Security Headers" : "HTTP & Güvenlik Başlıkları"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/email-security" : "/eposta-guvenlik-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/email-security" : "/eposta-guvenlik-kontrolu"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "Email Security (SPF/DMARC)" : "SPF / DMARC E-Posta Testi"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/subnet-calculator" : "/subnet-hesaplayici"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/subnet-calculator" : "/subnet-hesaplayici"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "Subnet & CIDR Calculator" : "Subnet & CIDR Hesaplayıcı"}
                 </Link>
               </li>
               <li>
-                <Link href={isEn ? "/en/webrtc-leak-test" : "/webrtc-sizinti-testi"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href={isEn ? "/en/webrtc-leak-test" : "/webrtc-sizinti-testi"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   {isEn ? "WebRTC IP Leak Test" : "WebRTC IP Sızıntı Testi"}
                 </Link>
               </li>
@@ -116,7 +116,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <Link href={isEn ? "/en/api-docs" : "/api-dokumantasyon"} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                <Link prefetch={false} href={isEn ? "/en/api-docs" : "/api-dokumantasyon"} className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
                   {isEn ? "Free API Documentation →" : "Ücretsiz API Dokümantasyonu →"}
                 </Link>
               </li>
@@ -130,7 +130,7 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href={isEn ? "/en/tools" : "/araclar"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1.5 font-bold text-blue-600 dark:text-blue-400">
+                <Link prefetch={false} href={isEn ? "/en/tools" : "/araclar"} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1.5 font-bold text-blue-600 dark:text-blue-400">
                   <Layers className="w-3.5 h-3.5" />
                   {isEn ? "All 12+ Tools Hub" : "Tüm 12+ Ağ Aracı"}
                 </Link>
@@ -143,42 +143,42 @@ export default function Footer() {
                 <li><a className="hover:underline" href="/ip-sorgulama/" hrefLang="tr">IP lookup in Turkish</a></li>
               </> : <>
               <li>
-                <Link href="/ip-sorgulama" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
+                <Link prefetch={false} href="/ip-sorgulama" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
                   IP Sorgulama (Canlı)
                 </Link>
               </li>
               <li>
-                <Link href="/ip-den-adres-bulma" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
+                <Link prefetch={false} href="/ip-den-adres-bulma" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
                   IP&#39;den Adres Bulma
                 </Link>
               </li>
               <li>
-                <Link href="/karsi-tarafin-ip-adresini-bulma" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
+                <Link prefetch={false} href="/karsi-tarafin-ip-adresini-bulma" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
                   Karşı Tarafın IP&#39;sini Bulma
                 </Link>
               </li>
               <li>
-                <Link href="/ip-tespit-etme" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
+                <Link prefetch={false} href="/ip-tespit-etme" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium">
                   IP Tespit Etme & Öğrenme
                 </Link>
               </li>
               <li>
-                <Link href="/cgnat-nedir-nasil-anlasilir" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href="/cgnat-nedir-nasil-anlasilir" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   CGNAT Nedir?
                 </Link>
               </li>
               <li>
-                <Link href="/ip-ile-konum-bulma-nasil-yapilir" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href="/ip-ile-konum-bulma-nasil-yapilir" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   IP ile Konum Bulma
                 </Link>
               </li>
               <li>
-                <Link href="/statik-ip-dinamik-ip-farklari" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href="/statik-ip-dinamik-ip-farklari" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   Statik vs Dinamik IP
                 </Link>
               </li>
               <li>
-                <Link href="/oyunlarda-ping-dusurme-yollari" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <Link prefetch={false} href="/oyunlarda-ping-dusurme-yollari" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                   Ping Düşürme Rehberi
                 </Link>
               </li>
@@ -257,7 +257,7 @@ export default function Footer() {
             </div>
           </a>
 
-          <Link
+          <Link prefetch={false}
             href={isEn ? "/en/privacy-policy" : "/gizlilik-politikasi"}
             className="flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-gray-900/60 border border-gray-200 dark:border-gray-800 hover:border-emerald-500 hover:shadow-sm transition-all group"
           >
@@ -277,11 +277,11 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
           <p>© {new Date().getFullYear()} IPBulucu.org - {t.allRights}</p>
           <div className="flex items-center gap-4">
-            <Link href={isEn ? "/en/privacy-policy" : "/gizlilik-politikasi"} className="hover:text-gray-600 dark:hover:text-gray-300">
+            <Link prefetch={false} href={isEn ? "/en/privacy-policy" : "/gizlilik-politikasi"} className="hover:text-gray-600 dark:hover:text-gray-300">
               {t.privacyPolicy}
             </Link>
             <span>•</span>
-            <Link href={isEn ? "/en/api-docs" : "/api-dokumantasyon"} className="hover:text-gray-600 dark:hover:text-gray-300">
+            <Link prefetch={false} href={isEn ? "/en/api-docs" : "/api-dokumantasyon"} className="hover:text-gray-600 dark:hover:text-gray-300">
               {t.apiDocs}
             </Link>
           </div>
