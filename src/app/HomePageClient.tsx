@@ -14,22 +14,23 @@ export default function HomePageClient({ faqs, lang = "tr" }: HomeProps) {
   const turkish = lang === "tr";
   return <div className="space-y-8">
     <PublicIpLookup lang={lang} showDetails acceptUrl primaryHeading>
-      {turkish && <section aria-labelledby="cihazimdaki-ip" className="max-w-3xl space-y-4 leading-relaxed">
-        <h2 className="text-2xl font-bold">IP adresi nedir? Hangi adresi kullanmalıyım?</h2>
-        <p>IP adresi, ağdaki verilerin nereye iletileceğini belirleyen sayısal adrestir. Bu sayfadaki <strong>genel IP</strong>, bağlantınızın sunucumuza ulaşırken kullandığı adrestir. Aynı Wi-Fi ağına bağlı cihazlar internete tek bir IPv4 adresiyle çıkabilir.</p>
+      {turkish && <section aria-labelledby="ip-numaram" className="max-w-3xl space-y-4 leading-relaxed">
+        <h2 id="ip-numaram" className="text-2xl font-bold">Telefonda ve bilgisayarda IP adresimi nasıl öğrenirim?</h2>
+        <p><a href="#genel-ip" className="underline">Sayfanın başındaki IP numarası</a> bu siteye bağlanırken görünen genel IPv4 veya IPv6 adresinizdir. Adresi almak için “Kopyala”ya dokunun.</p>
+        <p>Telefonunuzda Wi-Fi ile mobil veriyi karşılaştırmak için bu sekmeyi açık tutun. Wi-Fi’yi kapatıp mobil bağlantı kurulduğunda <a href="#ip-yenile" className="underline">IP adresimi yeniden kontrol et</a> düğmesine basın. Sonuç, önceki kontrole göre adresin değişip değişmediğini gösterir.</p>
         <dl className="divide-y divide-slate-200 dark:divide-slate-800">
           <div className="py-3"><dt className="font-bold">İş yerim uzaktan erişim için IP adresimi istedi.</dt>
             <dd>Erişim sağlayacağınız ağa bağlanın. İşiniz için VPN gerekiyorsa önce onu açın. Üstteki adresi yeniden kontrol edip kopyalayın. Bazı VPN’ler yalnızca şirket trafiğini yönlendirir, bu durumda iş yeriniz farklı bir adres görebilir.</dd></div>
           <div className="py-3"><dt className="font-bold">Evdeki yazıcıyı veya bilgisayarı bulmak istiyorum.</dt>
             <dd>Aynı ağdaki cihazın yerel IP adresini kullanın. Bilgisayarınızın ağ geçidi satırı yönlendiriciye aittir. <Link className="text-blue-700 dark:text-blue-300 underline" href="/ip-tespit-etme/">Telefon ve bilgisayarda yerel IP adresini bulun</Link>.</dd></div>
           <div className="py-3"><dt className="font-bold">Bir sitenin hangi IP adresine yönlendiğini merak ediyorum.</dt>
-            <dd><Link className="text-blue-700 dark:text-blue-300 underline" href="/ip-sorgulama/">IP sorgulama</Link> aracına alan adını yazın. Aynı sitenin IPv4 ve IPv6 adresleri farklı olabilir.</dd></div>
+            <dd><a className="underline" href="#public-ip-query">Sorgu kutusuna</a> örneğin ipbulucu.org yazıp “Sorgula”ya basın. IPv4 ve IPv6 kayıtlarını karşılaştırarak her adresin ağını ayrı inceleyebilirsiniz.</dd></div>
         </dl>
         <h2 id="cihazimdaki-ip" className="scroll-mt-24 text-2xl font-bold">Cihazımdaki IP adresi neden farklı?</h2>
         <p>Telefonun Wi-Fi ayarlarında ev ağındaki adresi, burada ise internete çıkış adresini görebilirsiniz. Modemdeki WAN adresi de farklıysa operatör adres paylaşımı kullanıyor olabilir. <Link href="/cgnat-nedir-nasil-anlasilir/" className="underline">WAN ve genel IPv4 adresini karşılaştırın</Link>.</p>
-        <h2 className="text-2xl font-bold">IP adresi sorgulama ile ne öğrenebilirim?</h2>
+        <h2 className="text-2xl font-bold">Giriş bildirimindeki IP adresi benim mi?</h2>
         <p>Bir giriş bildiriminde gördüğünüz adresi kontrol etmek için <a className="underline" href="#ip-match">kendi IP adresinizle karşılaştırın</a>. Bu işlem adresi sorgu servisine göndermez. Kaydın saatinde mobil verideyseniz ve şimdi Wi-Fi kullanıyorsanız iki adres farklı çıkabilir.</p>
-        <p>Bir adresin hangi ağa ait olduğunu öğrenmek için <a href="/ip-sorgulama/" className="underline">IP sorgulama ve harita</a> aracında sağlayıcı ve ASN alanlarına bakın. Web sitesi için alan adını girip IPv4 ve IPv6 kayıtlarını ayrı ayrı seçebilirsiniz. Haritada görünen şehir bir ağ tahminidir.</p>
+        <p>Bir adresin hangi ağa ait olduğunu öğrenmek için <a href="/ip-sorgulama/" className="underline">IP sorgulama ve harita</a> aracında sağlayıcı ve ASN alanlarına bakın. Haritadaki şehir tahminidir. Aynı genel IPv4 adresini birden fazla cihaz kullanabilir.</p>
         <h3 className="text-xl font-semibold">VPN açınca IP adresim değişti mi?</h3>
         <p>Bu sekmeyi açık tutun. VPN’i açtıktan sonra “IP adresimi yeniden kontrol et” düğmesine basın. Önceki adresle karşılaştırmayı bu sekmede yaparız. Aynı adresi görmek bağlantının statik olduğunu kanıtlamaz.</p>
         <h3 className="text-xl font-semibold">Başka bir site neden farklı IP gösteriyor?</h3>
