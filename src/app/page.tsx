@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import HomePageClient from "./HomePageClient";
 import { HOME_FAQS } from "@/lib/seo-data";
 
-const title = "IP Adresim Nedir? IP Sorgulama ve IP Bulma | IP Bulucu";
-const description = "Genel IP adresinizi görün ve kopyalayın. Bir IP adresinin sağlayıcısını ve yaklaşık konumunu sorgulayın, web sitesinin IPv4 ve IPv6 kayıtlarını karşılaştırın.";
+const title = "IP Adresim Nedir? Genel IP Numaramı Öğren | IP Bulucu";
+const description = "İnternete bağlandığınız IPv4 veya IPv6 adresini görün ve kopyalayın. Wi-Fi, mobil veri veya VPN değiştiğinde genel IP adresinizin değişip değişmediğini kontrol edin.";
 const url = "https://ipbulucu.org/";
 export const metadata: Metadata = {
   title, description,
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   return <>
-    <ToolSchema path="/" name={title} description={description} features={["Genel IP adresi", "IP sorgulama", "Giriş IP’sini yerel karşılaştırma"]}/>
+    <ToolSchema path="/" name={title} description={description} features={["Genel IP adresi", "Bağlantı değişikliği kontrolü", "IP sorgulama", "Giriş IP’sini yerel karşılaştırma"]}/>
     <HomePageClient faqs={HOME_FAQS} />
   </>;
 }

@@ -37,6 +37,9 @@ function AddressLine({address, label, lang}: {address: string; label: string; la
 export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,showDetails=false,searchFirst=false,acceptUrl=false,manualOnly=false,primaryHeading=false,domainLookup=false,children}:{lang?:"tr"|"en";title?:string;placeholder?:string;buttonLabel?:string;showDetails?:boolean;searchFirst?:boolean;acceptUrl?:boolean;manualOnly?:boolean;primaryHeading?:boolean;domainLookup?:boolean;children?:React.ReactNode}) {
  const en=lang==="en";
  const Heading = primaryHeading ? "h1" : "h2";
+ const trHome = primaryHeading && !en;
+ const [pendingTarget, setPendingTarget] = useState("");
+ const checkingSelf = primaryHeading && !pendingTarget;
  const [ownResult,setOwnResult]=useState(false);
  const [query,setQuery]=useState(""); const [result,setResult]=useState<IpResult|null>(null);
  const [busy,setBusy]=useState(!searchFirst && !manualOnly); const [error,setError]=useState("");
@@ -84,6 +87,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   }
   setInvalidTarget(false);
   const checkingConnection = primaryHeading && !value.trim();
+  if (trHome) setPendingTarget(value.trim());
 
   const controller=new AbortController(); request.current=controller;
   setBusy(true);setError("");setResult(null);
@@ -137,6 +141,8 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
  const checked = result?.checkedAt ? new Date(result.checkedAt) : null;
  const resultTime = checked && Number.isFinite(checked.getTime()) ? checked.toLocaleTimeString(en?"en-GB":"tr-TR") : null;
  const requiresTarget = searchFirst || primaryHeading;
+ // A user lookup can supersede the background connection check.
+ const lookupBusy = trHome ? busy && !checkingSelf && query.trim() === pendingTarget : busy;
  const searchForm = (
   <>
   {acceptUrl && <div className="space-y-1">
@@ -145,6 +151,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   </div>}
   <form onSubmit={event => {
    event.preventDefault();
+   if (trHome && lookupBusy) return;
    if (!requiresTarget || query.trim()) void lookup(query);
   }} className="grid grid-cols-2 gap-2 sm:flex sm:flex-row">
    {!acceptUrl && <label className="sr-only" htmlFor="public-ip-query">{en ? "IP address or domain" : "IP adresi veya alan adı"}</label>}
@@ -152,10 +159,10 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
     onChange={event => {setInvalidTarget(false); setLocalHint(""); setQuery(event.target.value);}}
     aria-invalid={invalidTarget || undefined}
     aria-describedby={invalidTarget ? "lookup-error lookup-hint" : acceptUrl ? "lookup-hint" : undefined} maxLength={acceptUrl ? 8192 : 253} spellCheck={false} autoComplete="off" placeholder={placeholder || (en ? "IP or domain, e.g. 1.1.1.1" : "IP veya alan adı, ör. 1.1.1.1")}
-    className="col-span-2 flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent p-3" />
-   <button disabled={busy || (requiresTarget && !query.trim())}
+    className="scroll-mt-24 col-span-2 flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent p-3" />
+   <button disabled={lookupBusy || (requiresTarget && !query.trim())}
     className={`${primaryHeading ? "col-span-2" : "col-span-1"} rounded-xl bg-blue-600 text-white px-3 py-3 disabled:opacity-50 flex items-center justify-center gap-2`}>
-    <Search size={18}/>{busy && (!primaryHeading || !!query) ? (en ? "Looking up…" : "Sorgulanıyor…") : buttonLabel || (en ? "Look up" : "Sorgula")}
+    <Search size={18}/>{lookupBusy && (!primaryHeading || !!query) ? (en ? "Looking up…" : "Sorgulanıyor…") : buttonLabel || (en ? "Look up" : "Sorgula")}
    </button>
    {!primaryHeading && <button type="button" disabled={busy} onClick={() => {setQuery(""); void lookup();}}
     className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-3">{en ? "My IP" : "IP adresim"}</button>}
@@ -190,6 +197,15 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
  </div>;
  const records = domain && <DomainAddresses key={domain} host={domain} en={en} current={result?.ip} busy={busy}
    select={ip=>{void lookup(ip,"user",true);}}/>;
+ const connectionFacts = <>
+  {trHome && ownResult && result && <h2 className="text-lg font-semibold">Bağlantımın ağ bilgileri</h2>}
+  {primaryHeading && busy && (trHome ? checkingSelf : !query) && <div className="grid grid-cols-2 gap-2 md:grid-cols-3" role="status">
+   <span className="sr-only">{en ? "Checking network and location…" : "Ağ ve konum bilgileri kontrol ediliyor…"}</span>
+   {(en ? ["Approximate location","Internet service provider","ASN","Organisation","Time zone","Data source"] : ["Yaklaşık konum","İnternet servis sağlayıcısı","ASN","Kuruluş","Saat dilimi","Veri kaynağı"]).map(label=>
+     <div key={label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950"><span className="block text-xs text-slate-600 dark:text-slate-300">{label}</span><span aria-hidden="true">…</span></div>)}
+  </div>}
+  {primaryHeading && ownResult && result && details}
+ </>;
  return <><section className="rounded-3xl border border-blue-200 dark:border-blue-900 bg-white dark:bg-slate-900 p-4 md:p-6 shadow-sm space-y-4">
   {compactSearch ? <h2 className="sr-only">{title}</h2> : <div>
    {!primaryHeading && <div className="flex items-center gap-2 text-blue-600 text-sm font-semibold mb-3"><Globe size={18}/> IPBulucu.org</div>}
@@ -197,20 +213,15 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
    {!primaryHeading && <p className="text-sm text-slate-500 mt-3">{acceptUrl ? "Kendi bağlantınızı kontrol etmek için IP adresim düğmesini kullanın." : searchFirst ? "Bir genel IP adresi veya alan adı girin. Kendi bağlantınızı sorgulamak için IP adresim düğmesini kullanın." : en?"Find your public IPv4/IPv6 address or look up an IP or domain. Location is approximate.":"Genel IPv4/IPv6 adresinizi görün veya bir IP / alan adı sorgulayın. Konum bilgisi yaklaşık bir tahmindir."}</p>}
   </div>}
   {primaryHeading && <noscript><a className="text-blue-600 underline" href="/api/ip?format=text">{en ? "Show my public IP as plain text" : "Genel IP adresimi düz metin olarak göster"}</a></noscript>}
-  {primaryHeading && <div hidden={!connectionAddress && !busy && !!result} aria-live="polite" data-nosnippet="">
-    {connectionAddress ? <AddressLine key={connectionAddress} address={connectionAddress} lang={lang} label={en ? "Your public IP address" : "Bağlantınızın genel IP adresi"} /> : <>
+  {primaryHeading && <div id={trHome ? "genel-ip" : undefined} className="scroll-mt-24" hidden={!connectionAddress && !busy && !!result} aria-live="polite" data-nosnippet="">
+    {connectionAddress ? <AddressLine key={connectionAddress} address={connectionAddress} lang={lang} label={en ? "Your public IP address" : "Genel IP numaranız"} /> : <>
       <strong className="block select-all break-all font-mono text-2xl md:text-3xl" ref={initialElement} suppressHydrationWarning data-ipb-initial="">…</strong>
       {busy && <span className="text-sm text-slate-500">{en ? "Loading connection details…" : "Bağlantı bilgileri yükleniyor…"}</span>}
     </>}
   </div>}
-  {primaryHeading && busy && !query && <div className="grid grid-cols-2 gap-2 md:grid-cols-3" role="status">
-   <span className="sr-only">{en ? "Checking network and location…" : "Ağ ve konum bilgileri kontrol ediliyor…"}</span>
-   {(en ? ["Approximate location","Internet service provider","ASN","Organisation","Time zone","Data source"] : ["Yaklaşık konum","İnternet servis sağlayıcısı","ASN","Kuruluş","Saat dilimi","Veri kaynağı"]).map(label=>
-     <div key={label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950"><span className="block text-xs text-slate-600 dark:text-slate-300">{label}</span><span aria-hidden="true">…</span></div>)}
-  </div>}
-  {primaryHeading && ownResult && result && details}
+  {!trHome && connectionFacts}
   {primaryHeading && <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-   <button type="button" disabled={busy} onClick={()=>{setQuery("");void lookup();}} className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 disabled:opacity-50">{en ? "Check my IP again" : "IP adresimi yeniden kontrol et"}</button>
+   <button id={trHome ? "ip-yenile" : undefined} type="button" disabled={busy} onClick={()=>{setQuery("");void lookup();}} className="scroll-mt-24 rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 disabled:opacity-50">{en ? "Check my IP again" : "IP adresimi yeniden kontrol et"}</button>
    <a className="text-sm text-blue-700 underline dark:text-blue-300" href={en ? "/en/ip-tracker/" : "/ip-takip/"}>{en ? "Monitor IP changes" : "IP değişimini takip et"}</a>
    <p><a href={en ? "#private-ip" : "#cihazimdaki-ip"} className="text-sm text-blue-700 underline dark:text-blue-300">{en ? "Why does my device show a different IP?" : "Cihazımdaki IP adresi neden farklı?"}</a></p>
    {comparison && <p role="status" className="text-sm">{comparison}</p>}
@@ -222,6 +233,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
       IP adresi sorgulama aracını aç
     </a>}
   </div> : searchForm}
+  {trHome && connectionFacts}
   {(!primaryHeading || !ownResult || !result) && details}
   {records}
  {primaryHeading && <AddressMatch address={connectionAddress} en={en}/>}

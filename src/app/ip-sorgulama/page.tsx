@@ -8,7 +8,7 @@ import FaqAccordion from "@/components/FaqAccordion";
 import { generateBreadcrumbSchema } from "@/lib/schemas";
 
 const url = "https://ipbulucu.org/ip-sorgulama/";
-const title = "IP Sorgulama – IP Adresi, Konum ve Site IP Bulma | IP Bulucu";
+const title = "IP Adresi Sorgulama – Konum, Sağlayıcı ve Site IP’si | IP Bulucu";
 const description = "IP adresini veya alan adını sorgulayın. Ağın sağlayıcısını ve yaklaşık konumunu haritada görün. Bir web sitesinin IPv4 ve IPv6 kayıtlarını karşılaştırın.";
 export const metadata: Metadata = {
   title, description,
@@ -28,7 +28,7 @@ export default function IpLookupPage() {
     <ToolSchema path="/ip-sorgulama/" name={title} description={description} features={["IP ve alan adı sorgulama", "Yaklaşık konum haritası", "IPv4 ve IPv6 karşılaştırma"]}/>
     <header className="space-y-3">
       <h1 className="text-3xl font-bold tracking-tight md:text-5xl">IP adresi sorgulama</h1>
-      <p>IP adresinin sağlayıcısını ve yaklaşık konumunu öğrenin veya bir web sitesinin IP adreslerini bulun.</p>
+      <p>Bir IPv4 veya IPv6 adresi girerek sağlayıcıyı ve yaklaşık konumu öğrenin. Bir site adı girerseniz sitenin IP adreslerini ayrı ayrı inceleyebilirsiniz.</p>
     </header>
     <PublicIpLookup searchFirst acceptUrl domainLookup title="IP veya web sitesi sorgula" placeholder="IPv4, IPv6, alan adı veya bağlantı" buttonLabel="Sorgula" />
     <ConnectionAddress />
