@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Globe2,
   Search,
@@ -20,6 +20,7 @@ import { getOppositeRoute } from "@/lib/i18n/routes";
 import { TRANSLATIONS } from "@/lib/i18n/translations";
 
 export default function Header() {
+  const router = useRouter();
   const pathname = usePathname() || "/";
   const isEn = pathname.startsWith("/en");
   const t = isEn ? TRANSLATIONS.en.nav : TRANSLATIONS.tr.nav;
@@ -46,6 +47,14 @@ export default function Header() {
       document.documentElement.classList.remove("dark");
     }
   }, []);
+
+  function toggleMobileMenu() {
+    setMobileMenuOpen(!mobileMenuOpen);
+    // Only prepare the primary lookup once a visitor opens the menu on the TR homepage.
+    if (mobileMenuOpen || pathname !== "/") return;
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (!connection?.saveData) router.prefetch("/ip-sorgulama/");
+  }
 
   const toggleTheme = () => {
     if (isDark) {
@@ -176,7 +185,7 @@ export default function Header() {
           {/* Mobile Menu Toggle */}
           <button
             ref={menuToggleRef}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={toggleMobileMenu}
             aria-label={isEn ? (mobileMenuOpen ? "Close navigation menu" : "Open navigation menu") : (mobileMenuOpen ? "Gezinme menüsünü kapat" : "Gezinme menüsünü aç")}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
