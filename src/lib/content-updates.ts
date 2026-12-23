@@ -8,7 +8,7 @@
 // 2026-11-14 Europe/Istanbul: 13 DNS/port/blacklist pages verified live
 // at 2026-11-13T21:51:44Z; API documentation retains its previous date.
 export const PUBLISHED_CONTENT_DATES: Readonly<Record<string, string>> = {
-  "/": "2026-12-18",
+  "/": "2026-12-21",
   "/en/": "2026-12-18",
   "/en/ip-tracker/": "2026-12-18",
   "/ip-takip/": "2026-12-18",
@@ -16,8 +16,8 @@ export const PUBLISHED_CONTENT_DATES: Readonly<Record<string, string>> = {
   "/whois/": "2026-11-30",
   "/ip-ile-konum-bulma-nasil-yapilir/": "2026-11-25",
   "/ip-tespit-etme/": "2026-12-18",
-  "/ip-sorgulama/": "2026-12-18",
-  "/ip-den-adres-bulma/": "2026-12-15",
+  "/ip-sorgulama/": "2026-12-21",
+  "/ip-den-adres-bulma/": "2026-12-22",
   "/isp/turk-telekom/": "2026-12-01",
   "/isp/turkcell-superonline/": "2026-12-01",
   "/isp/turknet/": "2026-11-17",
