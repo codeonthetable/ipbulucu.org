@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ISPS_DATA } from "@/lib/seo-data";
 import type { Metadata } from "next";
 import {
   Globe2,
@@ -27,10 +28,48 @@ export const metadata: Metadata = {
   },
 };
 
+function ProviderGuides() {
+  return (
+    <nav
+      id="operator-dns"
+      aria-labelledby="operator-dns-title"
+      className="rounded-2xl border border-gray-200 dark:border-gray-800 p-5 space-y-3"
+    >
+      <h3 id="operator-dns-title" className="text-lg font-bold text-gray-900 dark:text-white">
+        İnternet sağlayıcımın DNS ayarlarını nerede bulurum?
+      </h3>
+      <p className="text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        Modeminizde veya telefonunuzda hangi DNS adresinin kullanıldığını kontrol etmek için
+        sağlayıcınızı seçin. Bir sitenin hangi IP adresine yönlendiğini öğrenmek için yukarıdaki
+        DNS sorgulama aracını kullanın.
+      </p>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {ISPS_DATA.map(({ slug, name }) => (
+          <li key={slug}>
+            <Link
+              href={`/isp/${slug}/#dns-ayarlari`}
+              prefetch={false}
+              className="flex items-center justify-between gap-2 rounded-lg p-3 text-sm font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 hover:underline focus-visible:outline-2"
+            >
+              {name}<span className="sr-only"> DNS ayarları</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href="/turkiye-dns-sunuculari/" prefetch={false}
+        className="inline-block text-sm underline text-blue-700 dark:text-blue-300">
+        Genel DNS sunucularının adreslerini ve özelliklerini karşılaştırın
+      </Link>
+    </nav>
+  );
+}
+
 export default function AllToolsPage() {
   const toolCategories = [
     {
       category: "DNS & Alan Adı Araçları",
+      providerGuides: true,
       description: "DNS kayıtlarını, iki sağlayıcının yanıtlarını ve kayıt bilgilerini inceleyin.",
       tools: [
         {
@@ -216,6 +255,7 @@ export default function AllToolsPage() {
                 );
               })}
             </div>
+            {cat.providerGuides && <ProviderGuides />}
           </div>
         ))}
       </div>
