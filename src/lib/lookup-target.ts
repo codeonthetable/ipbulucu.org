@@ -21,3 +21,11 @@ export function lookupTarget(input: string): string | null {
     return null;
   }
 }
+
+// Recover only an explicitly labelled, single address. Never guess from arbitrary
+// prose, lists, credentials, or log lines. The user must confirm before lookup.
+export function labelledAddress(input: string): string | null {
+  if (input.length > 128) return null;
+  const match = /^(?:[iİ]p(?:v[46])?(?:[ \t]+(?:adres[iİ]|address))?)[ \t]*[:=][ \t]*([a-f0-9.:]+)$/i.exec(input.trim());
+  return match && calculateIpFormats(match[1]) ? match[1] : null;
+}

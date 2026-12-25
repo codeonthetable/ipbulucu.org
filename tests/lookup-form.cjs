@@ -24,6 +24,7 @@ submit('https://example.org/path?key=discard#fragment');
 assert.deepEqual(requests,[['/api/ip?format=json&ip=example.org','user']]);
 assert.equal(target('input').value,'example.org');
 submit('https://a@example.org/');
+assert.deepEqual(events.splice(0), [['lookup_rejected',{tool_name:'ip',language:'tr',interaction:'user',outcome:'invalid_input'}]]);
 assert.equal(requests.length,1);
 global.window={location:{search:'?ip='+encodeURIComponent('https://example.com:8080/test?a=b')}};
 effect();
@@ -100,3 +101,29 @@ assert.deepEqual(requests.at(-1),['/api/ip?format=json&ip=example.org','user']);
 target('form').onSubmit({preventDefault(){}});
 assert.equal(requests.length,beforeSubmit+1);
 console.log('PASS Turkish home accepts a manual lookup during connection detection and prevents duplicate submits');
+
+home=false;
+states.length=0;
+events.length=0;
+const count=requests.length;
+submit('IP adresi: 192.0.2.1');
+assert.equal(requests.length,count);
+assert.equal(target('input')['aria-invalid'],true);
+const correction=target('bdi');
+assert.equal(correction.children,'192.0.2.1');
+const alert = LookupAlert();
+function LookupAlert() {
+ idx=0;
+ function walk(n){if(n?.props?.id==='lookup-error')return n.props;for(const child of [n?.props?.children].flat())if(child?.props){const found=walk(child);if(found)return found;}}
+ return walk(Lookup({searchFirst:true,acceptUrl:true,domainLookup:true}));
+}
+alert.children.find(n=>n?.type==='button').props.onClick();
+assert.equal(target('input').value,'192.0.2.1');
+assert.equal(target('input')['aria-invalid'],undefined);
+assert.equal(requests.length,count);
+assert.deepEqual(events.map(e=>e[0]),['lookup_rejected','lookup_corrected']);
+submit(target('input').value);
+assert.equal(requests.length,count);
+assert.equal(events.at(-1)[0],'lookup_guidance');
+assert.ok(!JSON.stringify(events).includes('192.0.2.1'));
+console.log('PASS private correction requires confirmation and uses fixed telemetry');
