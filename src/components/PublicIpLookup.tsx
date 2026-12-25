@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {calculateIpFormats} from "@/lib/ip-formats";
-import {lookupTarget} from "@/lib/lookup-target";
+import {labelledAddress, lookupTarget} from "@/lib/lookup-target";
 import {Search,Copy,Check,Globe} from "lucide-react";
 import {toolFetch,usageEvent} from "@/lib/usage";
 import {addressKind} from "@/lib/address-kind";
@@ -50,6 +50,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
  const [comparison, setComparison] = useState("");
 
  const compactSearch = domainLookup && searchFirst && acceptUrl && !en;
+ const suggestion = compactSearch && invalidTarget ? labelledAddress(query) : null;
  const [domain, setDomain] = useState("");
  const [localHint, setLocalHint] = useState("");
  const request=useRef<AbortController|null>(null);
@@ -65,7 +66,10 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
     setBusy(false);
     setError("");
     setInvalidTarget(true);
-    if (interaction === "user") queryInput.current?.focus();
+    if (interaction === "user") {
+     if (compactSearch) usageEvent("lookup_rejected", {tool_name:"ip", language:"tr", interaction:"user", outcome:"invalid_input"});
+     queryInput.current?.focus();
+    }
     return;
    }
    value = target;
@@ -155,7 +159,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
    if (!requiresTarget || query.trim()) void lookup(query);
   }} className="grid grid-cols-2 gap-2 sm:flex sm:flex-row">
    {!acceptUrl && <label className="sr-only" htmlFor="public-ip-query">{en ? "IP address or domain" : "IP adresi veya alan adı"}</label>}
-   <input id="public-ip-query" ref={queryInput} required={requiresTarget} value={query}
+   <input autoCapitalize="none" autoCorrect="off" enterKeyHint="search" id="public-ip-query" ref={queryInput} required={requiresTarget} value={query}
     onChange={event => {setInvalidTarget(false); setLocalHint(""); setQuery(event.target.value);}}
     aria-invalid={invalidTarget || undefined}
     aria-describedby={invalidTarget ? "lookup-error lookup-hint" : acceptUrl ? "lookup-hint" : undefined} maxLength={acceptUrl ? 8192 : 253} spellCheck={false} autoComplete="off" placeholder={placeholder || (en ? "IP or domain, e.g. 1.1.1.1" : "IP veya alan adı, ör. 1.1.1.1")}
@@ -168,8 +172,18 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
     className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-3">{en ? "My IP" : "IP adresim"}</button>}
   </form>
   {(compactSearch || primaryHeading) && <p id="lookup-hint" className="text-sm text-slate-600 dark:text-slate-300">{en ? "Enter a domain or paste a link. Only the hostname or IP is submitted." : "Örneğin ipbulucu.org yazın veya bir bağlantı yapıştırın. Yalnızca alan adı ya da IP sorgulanır."}</p>}
-  {invalidTarget && <p id="lookup-error" role="alert" className="text-red-700 dark:text-red-300">
-   {en ? "Enter an IP, domain or HTTP(S) URL without credentials." : "Adresi kontrol edin. IP adresi, alan adı veya kullanıcı bilgisi içermeyen bir HTTP(S) bağlantısı girin."}
+  {suggestion ? <div id="lookup-error" role="alert" data-nosnippet="" className="space-y-2">
+   <p>Etiketle birlikte bir IP adresi yapıştırdınız. Henüz sorgu yapılmadı.</p>
+   <button type="button" className="rounded-xl border px-4 py-3 text-sm font-semibold break-all"
+    onClick={() => {
+     setQuery(suggestion);
+     setInvalidTarget(false);
+     queryInput.current?.focus();
+     usageEvent("lookup_corrected", {tool_name:"ip", language:"tr", interaction:"user"});
+    }}>Yalnızca <bdi dir="ltr">{suggestion}</bdi> adresini kutuya al</button>
+   <p className="text-sm">Adresi kontrol edip Sorgula’ya basın.</p>
+  </div> : invalidTarget && <p id="lookup-error" role="alert" className="text-red-700 dark:text-red-300">
+   {compactSearch ? "Tek bir IP adresi, alan adı veya web bağlantısı girin. Mesaj metnini, kullanıcı bilgilerini ve diğer adresleri silin. Sorgu gönderilmedi." : en ? "Enter an IP, domain or HTTP(S) URL without credentials." : "Adresi kontrol edin. IP adresi, alan adı veya kullanıcı bilgisi içermeyen bir HTTP(S) bağlantısı girin."}
   </p>}
   </>
  );
