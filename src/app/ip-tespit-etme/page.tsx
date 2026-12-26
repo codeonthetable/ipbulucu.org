@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Smartphone, Router } from "lucide-react";
+import DeviceRowsCheck from "@/components/DeviceRowsCheck";
 import AddressKind from "@/components/AddressKind";
 import DeviceGuideLookup from "@/components/DeviceGuideLookup";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -10,7 +11,7 @@ import { generateBreadcrumbSchema } from "@/lib/schemas";
 export const metadata: Metadata = {
   title: "Bilgisayarda ve Telefonda IP Adresi Nasıl Bulunur? | IP Bulucu",
   description:
-    "Windows’ta ipconfig ile bilgisayarınızın IP adresini bulun. Mac, iPhone ve Android adımlarını izleyin. Bulduğunuz IP’nin yerel olup olmadığını kontrol edin.",
+    "Windows ipconfig çıktısında bilgisayarın IP adresini ağ geçidinden tarayıcınızda ayırın. Mac, iPhone ve Android için adım adım yerel IP bulma rehberi.",
   keywords: [
     "ip tespit etme",
     "ip bulma",
@@ -79,6 +80,20 @@ export default function IpDetectionGuidePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Windows ipconfig çıktısında bilgisayarın IP adresini bulma",
+          url: "https://ipbulucu.org/ip-tespit-etme/#ipconfig",
+          inLanguage: "tr",
+          applicationCategory: "UtilitiesApplication",
+          operatingSystem: "All",
+          description: "Türkçe ve İngilizce Windows bağlantı satırlarında cihazın IPv4 adresi ile ağ geçidini tarayıcıda ayırır.",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" },
+        }) }}
+      />
       {/* Breadcrumb visual */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-400">
         <Link href="/" className="hover:text-emerald-500 transition-colors">
@@ -99,7 +114,7 @@ export default function IpDetectionGuidePage() {
           Bir siteye hangi adresle bağlandığınızı görmek için <a href="/" className="text-blue-700 dark:text-blue-300 underline">genel IP adresinizi öğrenin</a>.
         </p>
         <nav aria-label="Cihaza göre adımlar" className="flex flex-wrap gap-2">
-          {[["windows","Windows"],["mac","Mac"],["iphone","iPhone"],["android","Android"],["modem","Modem"],["adres-turu","IP türünü kontrol et"]].map(([id,text]) =>
+          {[["windows","Windows"],["ipconfig","Çıktıyı kontrol et"],["mac","Mac"],["iphone","iPhone"],["android","Android"],["modem","Modem"],["adres-turu","IP türünü kontrol et"]].map(([id,text]) =>
             <a key={id} href={"#"+id} className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold text-blue-800 dark:text-blue-200 hover:underline">{text}</a>
           )}
         </nav>
@@ -119,6 +134,7 @@ export default function IpDetectionGuidePage() {
             <div className="flex flex-wrap justify-between gap-2"><dt>Varsayılan Ağ Geçidi · Yönlendirici</dt><dd className="font-mono">192.168.1.1</dd></div>
           </dl>
         </figure>
+        <DeviceRowsCheck />
         <p>Komut kullanmadan da bulabilirsiniz. Ayarlar → Ağ ve internet bölümünde etkin Wi-Fi ağının özelliklerini veya Ethernet bağlantısını açın. IPv4 adresi satırına bakın.</p>
       </section>
       <section id="mac" className="scroll-mt-24 space-y-3">
