@@ -95,4 +95,13 @@ await test('monitor refresh keeps attribution but does not multiply GA request/r
  await e.env.exports.toolFetch(url,{},'user','monitor_poll');
  assert.equal(e.events().length,initial+2);
 });
+await test('cancelled background check is separate from network failure',async()=>{
+ const e=environment('https://ipbulucu.org/en/');
+ const controller=new AbortController();
+ controller.abort();
+ e.env.fetch=async()=>{throw controller.signal.reason;};
+ await assert.rejects(e.env.exports.toolFetch('/api/ip',{signal:controller.signal},'auto'));
+ assert.equal(result(e).outcome,'cancelled');
+ assert(!qualifies(result(e)));
+});
 console.log(JSON.stringify({tests,result:'passed',network:'none; deterministic browser and transport fixtures'}));
