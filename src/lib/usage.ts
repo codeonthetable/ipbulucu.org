@@ -34,8 +34,8 @@ export async function toolFetch(input: RequestInfo | URL, init?: RequestInit, in
       else if (body?.geoStatus === "unavailable" || body?.partial === true) outcome="partial_result";
       else if (body?.success === true) outcome="success";
       }
-    } catch {outcome="invalid_response";}
+    } catch {outcome=init?.signal?.aborted ? "cancelled" : "invalid_response";}
     usageEvent("tool_result",{...fields,outcome,duration_ms:Math.round(performance.now()-start)});
     return response;
-  } catch (error) {usageEvent("tool_result",{...fields,outcome:"network_error"}); throw error;}
+  } catch (error) {usageEvent("tool_result",{...fields,outcome:init?.signal?.aborted ? "cancelled" : "network_error"}); throw error;}
 }

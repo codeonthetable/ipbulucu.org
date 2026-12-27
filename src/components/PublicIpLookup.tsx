@@ -50,7 +50,8 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
  const [comparison, setComparison] = useState("");
 
  const compactSearch = domainLookup && searchFirst && acceptUrl && !en;
- const suggestion = compactSearch && invalidTarget ? labelledAddress(query) : null;
+ const canCorrect = compactSearch || (primaryHeading && acceptUrl);
+ const suggestion = canCorrect && invalidTarget ? labelledAddress(query) : null;
  const [domain, setDomain] = useState("");
  const [localHint, setLocalHint] = useState("");
  const request=useRef<AbortController|null>(null);
@@ -67,7 +68,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
     setError("");
     setInvalidTarget(true);
     if (interaction === "user") {
-     if (compactSearch) usageEvent("lookup_rejected", {tool_name:"ip", language:"tr", interaction:"user", outcome:"invalid_input"});
+     if (canCorrect) usageEvent("lookup_rejected", {tool_name:"ip", language:lang, interaction:"user", outcome:"invalid_input"});
      queryInput.current?.focus();
     }
     return;
@@ -91,7 +92,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   }
   setInvalidTarget(false);
   const checkingConnection = primaryHeading && !value.trim();
-  if (trHome) setPendingTarget(value.trim());
+  if (primaryHeading) setPendingTarget(value.trim());
 
   const controller=new AbortController(); request.current=controller;
   setBusy(true);setError("");setResult(null);
@@ -146,7 +147,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
  const resultTime = checked && Number.isFinite(checked.getTime()) ? checked.toLocaleTimeString(en?"en-GB":"tr-TR") : null;
  const requiresTarget = searchFirst || primaryHeading;
  // A user lookup can supersede the background connection check.
- const lookupBusy = trHome ? busy && !checkingSelf && query.trim() === pendingTarget : busy;
+ const lookupBusy = primaryHeading ? busy && !checkingSelf && query.trim() === pendingTarget : busy;
  const searchForm = (
   <>
   {acceptUrl && <div className="space-y-1">
@@ -155,7 +156,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   </div>}
   <form onSubmit={event => {
    event.preventDefault();
-   if (trHome && lookupBusy) return;
+   if (primaryHeading && lookupBusy) return;
    if (!requiresTarget || query.trim()) void lookup(query);
   }} className="grid grid-cols-2 gap-2 sm:flex sm:flex-row">
    {!acceptUrl && <label className="sr-only" htmlFor="public-ip-query">{en ? "IP address or domain" : "IP adresi veya alan adı"}</label>}
@@ -173,15 +174,15 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
   </form>
   {(compactSearch || primaryHeading) && <p id="lookup-hint" className="text-sm text-slate-600 dark:text-slate-300">{en ? "Enter a domain or paste a link. Only the hostname or IP is submitted." : "Örneğin ipbulucu.org yazın veya bir bağlantı yapıştırın. Yalnızca alan adı ya da IP sorgulanır."}</p>}
   {suggestion ? <div id="lookup-error" role="alert" data-nosnippet="" className="space-y-2">
-   <p>Etiketle birlikte bir IP adresi yapıştırdınız. Henüz sorgu yapılmadı.</p>
+   <p>{en ? "You pasted an IP address with a label. No lookup has been sent." : "Etiketle birlikte bir IP adresi yapıştırdınız. Henüz sorgu yapılmadı."}</p>
    <button type="button" className="rounded-xl border px-4 py-3 text-sm font-semibold break-all"
     onClick={() => {
      setQuery(suggestion);
      setInvalidTarget(false);
      queryInput.current?.focus();
-     usageEvent("lookup_corrected", {tool_name:"ip", language:"tr", interaction:"user"});
-    }}>Yalnızca <bdi dir="ltr">{suggestion}</bdi> adresini kutuya al</button>
-   <p className="text-sm">Adresi kontrol edip Sorgula’ya basın.</p>
+     usageEvent("lookup_corrected", {tool_name:"ip", language:lang, interaction:"user"});
+    }}>{en ? "Use only " : "Yalnızca "}<bdi dir="ltr">{suggestion}</bdi>{!en && " adresini kutuya al"}</button>
+   <p className="text-sm">{en ? "Check the address, then select Look up." : "Adresi kontrol edip Sorgula’ya basın."}</p>
   </div> : invalidTarget && <p id="lookup-error" role="alert" className="text-red-700 dark:text-red-300">
    {compactSearch ? "Tek bir IP adresi, alan adı veya web bağlantısı girin. Mesaj metnini, kullanıcı bilgilerini ve diğer adresleri silin. Sorgu gönderilmedi." : en ? "Enter an IP, domain or HTTP(S) URL without credentials." : "Adresi kontrol edin. IP adresi, alan adı veya kullanıcı bilgisi içermeyen bir HTTP(S) bağlantısı girin."}
   </p>}
@@ -213,7 +214,7 @@ export default function PublicIpLookup({lang="tr",title,placeholder,buttonLabel,
    select={ip=>{void lookup(ip,"user",true);}}/>;
  const connectionFacts = <>
   {trHome && ownResult && result && <h2 className="text-lg font-semibold">Bağlantımın ağ bilgileri</h2>}
-  {primaryHeading && busy && (trHome ? checkingSelf : !query) && <div className="grid grid-cols-2 gap-2 md:grid-cols-3" role="status">
+  {primaryHeading && busy && checkingSelf && <div className="grid grid-cols-2 gap-2 md:grid-cols-3" role="status">
    <span className="sr-only">{en ? "Checking network and location…" : "Ağ ve konum bilgileri kontrol ediliyor…"}</span>
    {(en ? ["Approximate location","Internet service provider","ASN","Organisation","Time zone","Data source"] : ["Yaklaşık konum","İnternet servis sağlayıcısı","ASN","Kuruluş","Saat dilimi","Veri kaynağı"]).map(label=>
      <div key={label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950"><span className="block text-xs text-slate-600 dark:text-slate-300">{label}</span><span aria-hidden="true">…</span></div>)}

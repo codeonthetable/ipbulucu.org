@@ -2,7 +2,7 @@ const fs=require('fs'),ts=require('typescript'),assert=require('node:assert/stri
 const opts={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX};
 const transpile=path=>ts.transpileModule(fs.readFileSync('src/'+path,'utf8'),{compilerOptions:opts}).outputText;
 const requests=[],states=[],events=[];
-let home=false, manualOnly=false;
+let lang='tr', home=false, manualOnly=false;
 let idx=0, effect;
 const modules={
  'react/jsx-runtime':require('react/jsx-runtime'),
@@ -17,7 +17,7 @@ const Lookup=load('components/PublicIpLookup.tsx').default;
 function target(name, href){
  idx=0;
  function walk(node){if(node?.type===name && (!href || node.props.href===href))return node.props;for(const child of [node?.props?.children].flat())if(child?.props){let x=walk(child);if(x)return x}}
- return walk(Lookup({manualOnly,searchFirst:!home,acceptUrl:true,primaryHeading:home,domainLookup:!manualOnly && !home}));
+ return walk(Lookup({lang,manualOnly,searchFirst:!home,acceptUrl:true,primaryHeading:home,domainLookup:!manualOnly && !home}));
 }
 function submit(value){target('input').onChange({target:{value}});target('form').onSubmit({preventDefault(){}})}
 submit('https://example.org/path?key=discard#fragment');
@@ -44,7 +44,7 @@ assert.equal(target('input')['aria-describedby'],'lookup-error lookup-hint');
 target('input').onChange({target:{value:'example.org'}});
 assert.equal(target('input')['aria-invalid'],undefined);
 target('a','/ip-sorgulama/').onClick();
-assert.deepEqual(events,[['tool_open',{tool_name:'ip',language:'tr',entry_point:'home_lookup'}]]);
+assert.deepEqual(events,[['lookup_rejected',{tool_name:'ip',language:'tr',interaction:'user',outcome:'invalid_input'}],['tool_open',{tool_name:'ip',language:'tr',entry_point:'home_lookup'}]]);
 assert.equal(requests.length,4);
 target('button').onClick();
 assert.deepEqual(requests[4],['/api/ip?format=json','user']);
@@ -115,7 +115,7 @@ const alert = LookupAlert();
 function LookupAlert() {
  idx=0;
  function walk(n){if(n?.props?.id==='lookup-error')return n.props;for(const child of [n?.props?.children].flat())if(child?.props){const found=walk(child);if(found)return found;}}
- return walk(Lookup({searchFirst:true,acceptUrl:true,domainLookup:true}));
+ return walk(Lookup({lang,primaryHeading:home,searchFirst:!home,acceptUrl:true,domainLookup:!home}));
 }
 alert.children.find(n=>n?.type==='button').props.onClick();
 assert.equal(target('input').value,'192.0.2.1');
@@ -127,3 +127,33 @@ assert.equal(requests.length,count);
 assert.equal(events.at(-1)[0],'lookup_guidance');
 assert.ok(!JSON.stringify(events).includes('192.0.2.1'));
 console.log('PASS private correction requires confirmation and uses fixed telemetry');
+
+home=true;
+for (lang of ['en','tr']) {
+ states.length=0;
+ events.length=0;
+ target('input');
+ effect();
+ const initialCount=requests.length;
+ target('input').onChange({target:{value:'example.org'}});
+ assert.equal(lookupButton().disabled,false,lang+' must not wait for the background check');
+ submit('example.org');
+ submit('example.org');
+ assert.equal(requests.length,initialCount+1);
+ submit('example.net');
+ assert.equal(requests.length,initialCount+2);
+ submit(lang==='tr'?'IP adresi: 192.0.2.3':'IP address: 192.0.2.3');
+ assert.equal(target('bdi').children,'192.0.2.3');
+ assert.equal(requests.length,initialCount+2);
+ const alert=LookupAlert();
+ assert.match(alert.children[0].props.children,lang==='en'?/label/:/Etiket/);
+ alert.children.find(n=>n?.type==='button').props.onClick();
+ assert.equal(target('input').value,'192.0.2.3');
+ assert.equal(requests.length,initialCount+2);
+ assert.deepEqual(events.map(e=>[e[0],e[1].language]),[['lookup_rejected',lang],['lookup_corrected',lang]]);
+ submit('IP: 192.0.2.1, 192.0.2.2');
+ assert.equal(target('bdi'),undefined);
+ assert.equal(requests.length,initialCount+2);
+ assert(!JSON.stringify(events).includes('192.0.'));
+}
+console.log('PASS both home lookups supersede pending checks and handle labelled addresses privately');
