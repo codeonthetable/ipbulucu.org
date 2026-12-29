@@ -157,3 +157,29 @@ for (lang of ['en','tr']) {
  assert(!JSON.stringify(events).includes('192.0.'));
 }
 console.log('PASS both home lookups supersede pending checks and handle labelled addresses privately');
+
+const cityPage=fs.readFileSync('src/app/sehir/[slug]/page.tsx','utf8');
+assert.match(cityPage,/<PublicIpLookup\s+acceptUrl\s/);
+states.length=0;
+events.length=0;
+function cityControl(type){
+ idx=0;
+ function visit(node){
+  if(node?.type===type)return node.props;
+  for(const child of [node?.props?.children].flat())if(child?.props){const found=visit(child);if(found)return found}
+ }
+ return visit(Lookup({acceptUrl:true}));
+}
+global.window={location:{search:''}};
+cityControl('form');
+const start=requests.length;
+effect();
+assert.deepEqual(requests[start],['/api/ip?format=json','auto']);
+for(const x of ['https://example.com/hidden?key=discard#fragment','https://a@invalid.example/path','unrelated text']){
+ cityControl('input').onChange({target:{value:x}});
+ cityControl('form').onSubmit({preventDefault(){}});
+}
+assert.deepEqual(requests.slice(start+1),[['/api/ip?format=json&ip=example.com','user']]);
+assert.equal(cityControl('input')['aria-invalid'],true);
+assert(!JSON.stringify(events).includes('discard'));
+console.log('PASS city form preserves own IP, strips URL details and blocks credentials and prose');

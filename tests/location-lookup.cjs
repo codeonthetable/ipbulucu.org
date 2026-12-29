@@ -35,6 +35,7 @@ modules["@/lib/ip-formats"] = modules["./ip-formats"] = load("lib/ip-formats.ts"
 modules["@/lib/address-kind"] = load("lib/address-kind.ts");
 modules["@/lib/lookup-target"] = load("lib/lookup-target.ts");
 const Lookup = (modules["@/components/PublicIpLookup"] = load("components/PublicIpLookup.tsx")).default;
+modules["@/lib/seo-data"] = load("lib/seo-data.ts");
 const page = load("app/ip-den-adres-bulma/page.tsx").default();
 const props = page.props.children.find(child => child.type === Lookup).props;
 function get(type) {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { MapPin, Building, Globe, Shield, Wifi, ArrowLeft } from "lucide-react";
 import { CITIES_DATA } from "@/lib/seo-data";
 import IpMap from "@/components/IpMap";
-import InteractiveIpFinder from "@/components/InteractiveIpFinder";
+import PublicIpLookup from "@/components/PublicIpLookup";
 import FaqAccordion from "@/components/FaqAccordion";
 import AdPlaceholder from "@/components/AdPlaceholder";
 import { generateBreadcrumbSchema } from "@/lib/schemas";
@@ -24,9 +24,13 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
   const city = CITIES_DATA.find((c) => c.slug === slug);
   if (!city) return { title: "Şehir Bulunamadı - IP Bulucu" };
 
+  const title = `${city.name} IP Konum Sorgulama ve Doğruluk Sınırları | IPBulucu.org`;
+  const description = `${city.name} için genel IP konum bilgisi nasıl yorumlanır? Yaklaşık şehir konumu, farklı il görünmesi ve IP sorgusunun sınırları.`;
+  const url = `https://ipbulucu.org/sehir/${city.slug}/`;
   return {
-    title: `${city.name} IP Konum Sorgulama ve Doğruluk Sınırları | IPBulucu.org`,
-    description: `${city.name} için genel IP konum bilgisi nasıl yorumlanır? Yaklaşık şehir konumu, farklı il görünmesi ve IP sorgusunun sınırları.`,
+    title, description,
+    openGraph: { title, description, url, locale: "tr_TR", type: "website" },
+    twitter: { card: "summary", title, description },
     keywords: [
       `${city.name.toLowerCase()} ip adresleri`,
       `${city.name.toLowerCase()} ip sorgulama`,
@@ -34,7 +38,7 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
       `${city.name.toLowerCase()} ip bloğu`,
     ],
     alternates: {
-      canonical: `https://ipbulucu.org/sehir/${city.slug}/`,
+      canonical: url,
     },
 
   };
@@ -50,8 +54,8 @@ export default async function CityPage({ params }: CityPageProps) {
 
   const breadcrumbs = [
     { name: "Ana Sayfa", url: "/" },
-    { name: "Şehir IP Dizinleri", url: "/" },
-    { name: `${city.name} IP Adresleri`, url: `/sehir/${city.slug}` },
+    { name: "IP’den konum bulma", url: "/ip-den-adres-bulma/" },
+    { name: `${city.name} IP konumu`, url: `/sehir/${city.slug}/` },
   ];
 
   const cityFaqs = [
@@ -74,15 +78,15 @@ export default async function CityPage({ params }: CityPageProps) {
       />
 
       {/* Navigation Top */}
-      <div className="flex items-center gap-2 text-sm text-gray-500">
+      <nav aria-label="Sayfa yolu" className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
         <Link href="/" className="hover:text-blue-600 flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" /> Ana Sayfaya Dön
         </Link>
         <span>/</span>
-        <span>Şehirler</span>
+        <Link prefetch={false} href="/ip-den-adres-bulma/" className="underline">IP’den konum bulma</Link>
         <span>/</span>
         <span className="font-bold text-gray-900 dark:text-gray-100">{city.name}</span>
-      </div>
+      </nav>
 
       {/* Hero */}
       <div className="rounded-3xl bg-gradient-to-r from-blue-900/10 via-indigo-900/5 to-transparent border border-blue-100 dark:border-blue-900/30 p-6 sm:p-10">
@@ -99,9 +103,10 @@ export default async function CityPage({ params }: CityPageProps) {
       </div>
 
       {/* Live Interactive IP Finder for this City */}
-      <InteractiveIpFinder
-        defaultTitle={`${city.name} için Genel IP Konum Sorgusu`}
-        placeholder="Genel IP adresi veya alan adı girin"
+      <PublicIpLookup
+        acceptUrl
+        title={`${city.name} için Genel IP Konum Sorgusu`}
+        placeholder="IP, alan adı veya web bağlantısı"
         buttonLabel="IP Konumunu Sorgula"
       />
 
@@ -113,6 +118,7 @@ export default async function CityPage({ params }: CityPageProps) {
           <li>Hatalı görünen kaydı sorgu sonucunda adı belirtilen veri sağlayıcıya bildirin. Bir şehre kesin tahsisli IP blokları veya adres bazında altyapı kapsamı bu sayfadan doğrulanamaz.</li>
         </ol>
         <p className="text-sm">IP konumlandırmasının genel sınırları için <a className="text-blue-600 underline" href="https://www.maxmind.com/en/geoip/ip-geolocation-accuracy">MaxMind’in doğruluk açıklamasını</a> inceleyebilirsiniz. Bu kaynak, sitemizdeki sonuçların MaxMind verisi kullandığı anlamına gelmez; her sorgunun kendi kaynak etiketi esas alınır.</p>
+        <p className="text-sm">Aynı alan adı farklı IP adreslerine yönlenebilir. <Link prefetch={false} className="text-blue-600 underline" href="/ip-sorgulama/">IP sorgulama aracında alan adının IPv4 ve IPv6 kayıtlarını karşılaştırın.</Link></p>
         <Link href="/ip-ile-konum-bulma-nasil-yapilir/" className="inline-block text-blue-600 underline">IP ile konum bulma rehberi →</Link>
       </section>
       <p className="text-sm text-gray-500">Aşağıdaki harita {city.name} şehir bölgesini gösterir; sorgulanan IP’nin veya bir kişinin konumu değildir.</p>

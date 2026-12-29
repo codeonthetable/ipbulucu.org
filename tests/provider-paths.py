@@ -56,3 +56,11 @@ for dest in providers:
     assert pages[dest].ids.count("dns-ayarlari") == 1, dest
     assert distances[dest] <= 2, dest
 print("PASS provider paths, DNS fragments and homepage distance")
+
+cities = {p for p in pages if p.startswith("/sehir/")}
+location = "/ip-den-adres-bulma/"
+assert cities and cities <= graph[location]
+for city in cities:
+    assert distances[city] <= 2 and {location, "/ip-sorgulama/"} <= graph[city], city
+    assert "lookup-hint" in pages[city].ids
+print("PASS city links, address input guidance and return paths", len(cities))

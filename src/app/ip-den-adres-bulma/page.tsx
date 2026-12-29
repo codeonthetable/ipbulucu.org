@@ -1,3 +1,4 @@
+import { CITIES_DATA } from "@/lib/seo-data";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PublicIpLookup from "@/components/PublicIpLookup";
@@ -48,6 +49,21 @@ export default function IpLocationPage() {
           <dd>Kaynak koordinat vermediyse haritaya işaret koymayız. Sağlayıcı ve ülke bilgisi tek başına bir kişinin konumunu belirlemez.</dd>
         </div>
       </dl>
+    </section>
+    <section aria-labelledby="city-guides" className="space-y-3">
+      <h2 id="city-guides" className="text-xl font-bold">IP konumum neden başka bir şehirde görünüyor?</h2>
+      <p>Telefonunuzda önce Wi-Fi ile, sonra mobil veriyle “IP adresim” düğmesine basın. Şehir değişiyorsa iki bağlantının ağ çıkışlarını farklı yerlerde görüyor olabilirsiniz. İl adının aynı kalması da fiziksel konumunuzu doğrulamaz.</p>
+      <details className="rounded-xl border border-slate-300 p-4 dark:border-slate-700">
+        <summary className="cursor-pointer font-semibold">Sonuçta görünen ili haritada inceleyin ({CITIES_DATA.length} il)</summary>
+        <p className="mt-3 text-sm">İl haritası karşılaştırma içindir. Seçiminiz IP sorgusunu veya sonucunu değiştirmez.</p>
+        <ul className="mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-3 md:grid-cols-4">
+          {[...CITIES_DATA].sort((a,b) => a.name.localeCompare(b.name, "tr")).map(city => (
+            <li key={city.slug}>
+              <Link prefetch={false} className="block py-2.5 text-blue-700 underline dark:text-blue-300" href={`/sehir/${city.slug}/`}>{city.name}</Link>
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
     <FaqAccordion items={questions} />
     <nav aria-label="İlgili araçlar" className="flex flex-wrap gap-5 text-blue-600 underline">
